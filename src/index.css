@@ -572,6 +572,51 @@
   .no-print {
     display: none !important;
   }
+
+  /* When printing the Visa Certificate, hide standard app UI */
+  body.printing-visa-cert {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  body.printing-visa-cert #root {
+    display: none !important;
+  }
+
+  body.printing-visa-cert .visa-modal-backdrop {
+    background: transparent !important;
+    padding: 0 !important;
+    position: static !important;
+    overflow: visible !important;
+    inset: auto !important;
+  }
+
+  body.printing-visa-cert .visa-modal-controls {
+    display: none !important;
+  }
+
+  body.printing-visa-cert #visa-print-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.printing-visa-cert .page-break-avoid {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 8mm 10mm;
+  }
 }
 
 /* Reduced Motion */

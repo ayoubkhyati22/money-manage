@@ -19,7 +19,8 @@ import {
   Search,
   Wallet,
   ArrowRight,
-  Zap
+  Zap,
+  Award
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -192,84 +193,100 @@ export function Layout({ children }: LayoutProps) {
 
         {/* User Section */}
         <div className="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
-  
-  {/* --- NOVANTEK POWERED BANNER --- */}
-  <motion.a
-    href="https://www.novaytek.com/"
-    target="_blank"
-    rel="noopener noreferrer"
-    whileHover={{ scale: 1.02 }}
-    whileTap={{ scale: 0.98 }}
-    className={`group relative overflow-hidden flex items-center bg-gradient-to-br from-[#1a1a2e] to-[#16213e] dark:from-indigo-950 dark:to-slate-950 rounded-2xl p-3 shadow-lg shadow-indigo-500/10 transition-all ${
-      sidebarCollapsed ? 'justify-center h-12' : 'justify-between min-h-[64px]'
-    }`}
-  >
-    {/* Decorative Glowing Pulse */}
-    <div className="absolute top-0 right-0 w-24 h-24 bg-primary-500/10 blur-[40px] -mr-10 -mt-10 group-hover:bg-primary-500/20 transition-all duration-500" />
-    
-    <div className="flex items-center gap-3">
-      {/* Tiny icon-only version for Collapsed state */}
-      <div className="flex-shrink-0 w-6 flex items-center justify-center">
-        <Zap className="w-4 h-4 text-primary-400 group-hover:animate-pulse" />
-      </div>
 
-      {!sidebarCollapsed && (
-        <div className="flex flex-col">
-          <span className="text-[9px] uppercase tracking-[0.2em] font-bold text-slate-500 leading-tight">
-            Powered By
-          </span>
-          <span>NOVAYTEK</span>
-         
+          {/* --- NOVANTEK POWERED BANNER --- */}
+          <motion.a
+            href="https://www.novaytek.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className={`group relative overflow-hidden flex items-center bg-gradient-to-br from-[#1a1a2e] to-[#16213e] dark:from-indigo-950 dark:to-slate-950 rounded-2xl p-3 shadow-lg shadow-indigo-500/10 transition-all ${sidebarCollapsed ? 'justify-center h-12' : 'justify-between min-h-[64px]'
+              }`}
+          >
+            {/* Decorative Glowing Pulse */}
+            <div className="absolute top-0 right-0 w-24 h-24 bg-primary-500/10 blur-[40px] -mr-10 -mt-10 group-hover:bg-primary-500/20 transition-all duration-500" />
+
+            <div className="flex items-center gap-3">
+              {/* Tiny icon-only version for Collapsed state */}
+              <div className="flex-shrink-0 w-6 flex items-center justify-center">
+                <Zap className="w-4 h-4 text-primary-400 group-hover:animate-pulse" />
+              </div>
+
+              {!sidebarCollapsed && (
+                <div className="flex flex-col">
+                  <span className="text-[9px] uppercase tracking-[0.2em] font-bold text-slate-500 leading-tight">
+                    Powered By
+                  </span>
+                  <span>NOVAYTEK</span>
+
+                </div>
+              )}
+            </div>
+
+            {!sidebarCollapsed && (
+              <div className="bg-white/10 p-1.5 rounded-lg backdrop-blur-md border border-white/5 opacity-0 group-hover:opacity-100 transform translate-x-2 group-hover:translate-x-0 transition-all duration-300">
+                <ArrowRight size={14} className="text-white" />
+              </div>
+            )}
+          </motion.a>
+
+          {/* Visa Solvency Document Quick Action */}
+          <button
+            onClick={() => {
+              handleTabChange('overview')
+              setTimeout(() => window.dispatchEvent(new CustomEvent('openVisaModal')), 80)
+            }}
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-amber-600 dark:text-amber-400 bg-amber-500/5 hover:bg-amber-500/15 border border-amber-500/20 transition-all ${sidebarCollapsed ? 'justify-center' : ''}`}
+            title="Visa Proof of Funds & Solvency Declaration"
+          >
+            <div className="p-1 rounded-lg bg-amber-500/20 text-amber-500">
+              <Award className="w-4 h-4" />
+            </div>
+            {!sidebarCollapsed && (
+              <span className="font-semibold text-xs tracking-wide">Visa Statement PDF</span>
+            )}
+          </button>
+
+          {/* Theme Toggle */}
+          <button
+            onClick={toggleDarkMode}
+            className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+          >
+            {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            {!sidebarCollapsed && (
+              <span className="font-medium text-sm">{isDarkMode ? 'Light Mode' : 'Dark Mode'}</span>
+            )}
+          </button>
+
+          {/* User Info Container */}
+          <div className={`flex items-center gap-3 px-3 py-2.5 rounded-xl border border-stone-200/70 dark:border-white/[0.06] bg-stone-50/50 dark:bg-[#12141c]/50 ${sidebarCollapsed ? 'justify-center' : ''}`}>
+            <div className="w-9 h-9 rounded-xl bg-stone-900 dark:bg-[#161924] border border-amber-500/30 flex items-center justify-center text-amber-400 font-mono font-bold text-xs shadow-sm flex-shrink-0">
+              {userInitials}
+            </div>
+            {!sidebarCollapsed && (
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-stone-900 dark:text-stone-100 text-xs truncate leading-tight font-mono">
+                  {userName}
+                </p>
+                <p className="text-[10px] text-stone-400 dark:text-stone-500 truncate mt-0.5">
+                  {user?.email}
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Sign Out */}
+          <button
+            onClick={signOut}
+            className="w-full group flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-600 dark:hover:text-red-400 transition-all"
+          >
+            <div className="p-1 rounded-lg group-hover:bg-red-100 dark:group-hover:bg-red-900/30 transition-colors">
+              <LogOut className="w-4 h-4" />
+            </div>
+            {!sidebarCollapsed && <span className="font-semibold text-sm">Sign Out</span>}
+          </button>
         </div>
-      )}
-    </div>
-
-    {!sidebarCollapsed && (
-      <div className="bg-white/10 p-1.5 rounded-lg backdrop-blur-md border border-white/5 opacity-0 group-hover:opacity-100 transform translate-x-2 group-hover:translate-x-0 transition-all duration-300">
-        <ArrowRight size={14} className="text-white" />
-      </div>
-    )}
-  </motion.a>
-
-  {/* Theme Toggle */}
-  <button
-    onClick={toggleDarkMode}
-    className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
-  >
-    {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-    {!sidebarCollapsed && (
-      <span className="font-medium text-sm">{isDarkMode ? 'Light Mode' : 'Dark Mode'}</span>
-    )}
-  </button>
-
-  {/* User Info Container */}
-  <div className={`flex items-center gap-3 px-3 py-2.5 rounded-xl border border-stone-200/70 dark:border-white/[0.06] bg-stone-50/50 dark:bg-[#12141c]/50 ${sidebarCollapsed ? 'justify-center' : ''}`}>
-    <div className="w-9 h-9 rounded-xl bg-stone-900 dark:bg-[#161924] border border-amber-500/30 flex items-center justify-center text-amber-400 font-mono font-bold text-xs shadow-sm flex-shrink-0">
-      {userInitials}
-    </div>
-    {!sidebarCollapsed && (
-      <div className="flex-1 min-w-0">
-        <p className="font-semibold text-stone-900 dark:text-stone-100 text-xs truncate leading-tight font-mono">
-          {userName}
-        </p>
-        <p className="text-[10px] text-stone-400 dark:text-stone-500 truncate mt-0.5">
-          {user?.email}
-        </p>
-      </div>
-    )}
-  </div>
-
-  {/* Sign Out */}
-  <button
-    onClick={signOut}
-    className="w-full group flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-600 dark:hover:text-red-400 transition-all"
-  >
-    <div className="p-1 rounded-lg group-hover:bg-red-100 dark:group-hover:bg-red-900/30 transition-colors">
-        <LogOut className="w-4 h-4" />
-    </div>
-    {!sidebarCollapsed && <span className="font-semibold text-sm">Sign Out</span>}
-  </button>
-</div>
       </aside>
 
       {/* Mobile Header */}
@@ -307,6 +324,18 @@ export function Layout({ children }: LayoutProps) {
                   <p className="text-xs font-bold text-stone-900 dark:text-white truncate">{userName}</p>
                   <p className="text-[10px] text-stone-400 truncate mt-0.5">{user?.email}</p>
                 </div>
+                {/* Visa Statement */}
+                <button
+                  onClick={() => {
+                    setAvatarMenuOpen(false)
+                    handleTabChange('overview')
+                    setTimeout(() => window.dispatchEvent(new CustomEvent('openVisaModal')), 80)
+                  }}
+                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/20 transition-colors border-b border-stone-100 dark:border-white/[0.06]"
+                >
+                  <Award className="w-3.5 h-3.5" />
+                  Visa Statement (PDF)
+                </button>
                 {/* Log out */}
                 <button
                   onClick={() => { setAvatarMenuOpen(false); signOut() }}
@@ -370,11 +399,10 @@ export function Layout({ children }: LayoutProps) {
                 <motion.button
                   key={item.id}
                   onClick={() => handleTabChange(item.id)}
-                  className={`relative flex flex-col items-center gap-1 py-2 px-3 rounded-xl transition-all ${
-                    isActive
+                  className={`relative flex flex-col items-center gap-1 py-2 px-3 rounded-xl transition-all ${isActive
                       ? 'text-primary-600 dark:text-primary-400'
                       : 'text-slate-500 dark:text-slate-400'
-                  }`}
+                    }`}
                   whileTap={{ scale: 0.93 }}
                 >
                   {isActive && (
@@ -437,11 +465,10 @@ export function Layout({ children }: LayoutProps) {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.06 }}
                         onClick={() => { handleTabChange(item.id); setMobileFloatMenuOpen(false) }}
-                        className={`flex items-center gap-2.5 pl-3 pr-4 py-2.5 rounded-xl backdrop-blur-xl border transition-all ${
-                          isActive
+                        className={`flex items-center gap-2.5 pl-3 pr-4 py-2.5 rounded-xl backdrop-blur-xl border transition-all ${isActive
                             ? 'bg-stone-900 border-amber-500/50 text-amber-400 shadow-lg'
                             : 'bg-white/90 dark:bg-[#11131a]/90 border-stone-200 dark:border-white/[0.08] text-stone-700 dark:text-stone-200 shadow-sm'
-                        }`}
+                          }`}
                         whileTap={{ scale: 0.92 }}
                       >
                         <Icon className="w-4 h-4 flex-shrink-0" />

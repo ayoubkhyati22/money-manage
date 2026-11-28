@@ -18,11 +18,14 @@ import {
   Clock,
   Wallet,
   Activity,
-  ArrowRight
+  ArrowRight,
+  FileText,
+  Award
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useAuth } from '../../hooks/useAuth'
 import { stockService } from '../../services/stockService'
+import { VisaDocumentModal } from '../VisaDocument/VisaDocumentModal'
 import { format, subDays, differenceInDays } from 'date-fns'
 import {
   AreaChart,
@@ -148,6 +151,14 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
   const [chartRange, setChartRange] = useState<'7d' | '30d' | '90d'>('30d')
   const [chartMode, setChartMode] = useState<'net' | 'flow'>('net')
   const [rawChartData, setRawChartData] = useState<CashflowPoint[]>([])
+  const [isVisaModalOpen, setIsVisaModalOpen] = useState(false)
+
+  // Listen for openVisaModal custom event
+  useEffect(() => {
+    const handleOpenVisaModal = () => setIsVisaModalOpen(true)
+    window.addEventListener('openVisaModal', handleOpenVisaModal)
+    return () => window.removeEventListener('openVisaModal', handleOpenVisaModal)
+  }, [])
 
   // Toggle and save privacy state
   const toggleMask = () => {
@@ -395,6 +406,17 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
 
         {/* Quick Utilities */}
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          {/* Visa Proof of Funds / Solvency Declaration */}
+          <button
+            onClick={() => setIsVisaModalOpen(true)}
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-stone-950 shadow-sm transition-all active:scale-95"
+            title="Generate Official Visa Assets & Solvency Statement (PDF)"
+          >
+            <Award className="w-4 h-4 text-stone-950" />
+            <span className="hidden sm:inline">Visa Proof of Funds</span>
+            <span className="sm:hidden">Visa PDF</span>
+          </button>
+
           {/* Privacy Switch */}
           <button
             onClick={toggleMask}
@@ -613,7 +635,42 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
         </motion.div>
       </div>
 
-      {/* ── 3. TACTILE COMMAND RAIL ── */}
+      {/* ── 3. VISA & IMMIGRATION ASSET DECLARATION BANNER ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.1 }}
+        className="relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-stone-900 via-[#151924] to-stone-950 border border-amber-500/30 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-stone-950 flex-shrink-0 shadow-md">
+            <Award className="w-6 h-6 font-black" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-base sm:text-lg font-display font-bold text-white tracking-tight">
+                Consular Visa Asset Declaration & Proof of Funds
+              </h3>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                OFFICIAL A4 PDF
+              </span>
+            </div>
+            <p className="text-xs text-stone-400 mt-1 max-w-2xl leading-relaxed">
+              Generate a certified financial solvency document proving your total assets, liquid bank deposits, and earmarked goal allocations with justifications for your visa application — strictly excluding daily transaction logs.
+            </p>
+          </div>
+        </div>
+
+        <button
+          onClick={() => setIsVisaModalOpen(true)}
+          className="flex-shrink-0 flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 shadow-md transition-all active:scale-95 self-start sm:self-auto"
+        >
+          <FileText className="w-4 h-4 text-stone-950" />
+          <span>Generate Statement (PDF)</span>
+        </button>
+      </motion.div>
+
+      {/* ── 4. TACTILE COMMAND RAIL ── */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -1143,6 +1200,12 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
           </div>
         )}
       </motion.div>
+
+      {/* ── VISA DOCUMENT MODAL ── */}
+      <VisaDocumentModal
+        isOpen={isVisaModalOpen}
+        onClose={() => setIsVisaModalOpen(false)}
+      />
     </div>
   )
 }
