@@ -4,6 +4,7 @@ import {
 } from 'lucide-react'
 import { Bank, BankFormData } from '../../types/bank'
 import { BankForm } from './BankForm'
+import { getCardTheme } from './BankCard'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
@@ -35,16 +36,6 @@ interface BankTransaction {
   objective_name: string
 }
 
-const cardGradients = [
-  'from-slate-800 via-slate-900 to-slate-950',
-  'from-primary-700 via-primary-800 to-primary-900',
-  'from-accent-700 via-accent-800 to-accent-900',
-  'from-success-700 via-success-800 to-success-900',
-]
-
-// Solid accent colours matching each gradient — used for animated circle buttons & text
-const accentColors = ['#475569', '#0d9488', '#ea580c', '#16a34a']
-
 const slideVariants = {
   enter: (dir: 'left' | 'right') => ({
     x: dir === 'left' ? '110%' : '-110%',
@@ -68,8 +59,8 @@ export function BankDetail({
   const [txLoading, setTxLoading] = useState(true)
 
   const currentIdx = banks.findIndex(b => b.id === bank.id)
-  const gradient = cardGradients[currentIdx % cardGradients.length]
-  const accentColor = accentColors[currentIdx % accentColors.length]
+  const theme = getCardTheme(bank.name, currentIdx >= 0 ? currentIdx : 0)
+  const accentColor = theme.solid
   const canPrev = currentIdx > 0
   const canNext = currentIdx < banks.length - 1
 
@@ -155,44 +146,65 @@ export function BankDetail({
                 if (info.offset.x < -60) navigate('next')
                 else if (info.offset.x > 60) navigate('prev')
               }}
-              className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${gradient} p-7 shadow-md select-none`}
+              className="relative overflow-hidden rounded-[22px] p-6 h-[220px] flex flex-col justify-between shadow-[0_12px_28px_-10px_rgba(0,0,0,0.3)] select-none"
+              style={{
+                background: theme.bg,
+                border: `1px solid ${theme.border}`,
+              }}
             >
-              {/* BG circles */}
-              <div className="absolute inset-0 opacity-10 pointer-events-none">
-                <div className="absolute top-0 right-0 w-48 h-48 bg-white rounded-full -translate-y-1/2 translate-x-1/2" />
-                <div className="absolute bottom-0 left-0 w-36 h-36 bg-white rounded-full translate-y-1/2 -translate-x-1/2" />
-              </div>
+              {/* Subtle top accent hairline */}
+              <div
+                className="absolute top-0 left-6 right-6 h-[1px] pointer-events-none opacity-60"
+                style={{
+                  background: `linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%)`,
+                }}
+              />
 
-              <div className="relative z-10">
+              {/* Fine dot-matrix texture */}
+              <div
+                className="absolute inset-0 pointer-events-none opacity-[0.08]"
+                style={{
+                  backgroundImage: 'radial-gradient(rgba(255,255,255,0.9) 1px, transparent 1px)',
+                  backgroundSize: '16px 16px',
+                }}
+              />
+
+              {/* Subtle corner glow */}
+              <div
+                className="absolute -top-14 -right-14 w-44 h-44 rounded-full blur-3xl pointer-events-none opacity-25"
+                style={{ backgroundColor: theme.accent }}
+              />
+
+              <div className="relative z-10 flex flex-col justify-between h-full">
                 {/* Identity */}
-                <div className="flex items-center gap-4 mb-8">
-                  <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden border border-white/15"
+                    style={{ backgroundColor: theme.accentSoft }}
+                  >
                     {bank.logo
-                      ? <img src={bank.logo} alt={bank.name} className="w-8 h-8 object-contain" />
-                      : <Building2 className="w-7 h-7 text-white" />}
+                      ? <img src={bank.logo} alt={bank.name} className="w-6 h-6 object-contain" />
+                      : <Building2 className="w-5 h-5 text-white" />}
                   </div>
-                  <div>
-                    <h3 className="text-white font-bold text-xl">{bank.name}</h3>
-                    <p className="text-white/50 text-sm">Bank Account</p>
-                  </div>
+                  <h3 className="text-white font-display font-bold text-lg leading-tight truncate">{bank.name}</h3>
                 </div>
 
                 {/* Balance */}
                 <div>
-                  <p className="text-white/50 text-xs mb-2">Available Balance</p>
-                  <div className="flex items-center gap-3">
+                  <p className="text-[10px] font-mono uppercase tracking-widest text-white/65 mb-1.5">Available Balance</p>
+                  <div className="flex items-baseline gap-2">
                     {isBalanceHidden ? (
-                      <div className="flex gap-2 items-center h-10">
+                      <div className="flex gap-1.5 items-center h-9">
                         {[...Array(6)].map((_, i) => (
-                          <span key={i} className="w-2.5 h-2.5 bg-white/30 rounded-full inline-block" />
+                          <span key={i} className="w-2 h-2 bg-white/45 rounded-full inline-block" />
                         ))}
                       </div>
                     ) : (
-                      <span className="text-4xl font-bold text-white tracking-tight">
+                      <span className="text-3xl font-mono font-bold text-white tracking-tight tabular-nums leading-none">
                         {Number(bank.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     )}
-                    <span className="text-white/60 text-base font-medium">MAD</span>
+                    <span className="text-xs font-mono font-semibold text-white/75 uppercase">MAD</span>
                   </div>
                 </div>
               </div>
