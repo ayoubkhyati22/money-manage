@@ -12,7 +12,7 @@ interface BankGridProps {
 }
 
 const PEEK = 72
-const CARD_H = 178
+const CARD_H = 220
 
 export function BankGrid({ banks, visibleBalances, onCardClick, onToggleVisibility }: BankGridProps) {
   const [totalHidden, setTotalHidden] = useState(true)

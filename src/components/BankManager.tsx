@@ -74,8 +74,8 @@ export function BankManager({ banks, onUpdate }: BankManagerProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <BankHeader onAddClick={toggleForm} />
+    <div className="space-y-4">
+      <BankHeader onAddClick={toggleForm} isFormOpen={showForm && !editingBank} />
 
       <AnimatePresence>
         {showForm && !editingBank && (

@@ -11,8 +11,6 @@ import {
   LogOut,
   Moon,
   Sun,
-  Menu,
-  X,
   ChevronLeft,
   Settings,
   Bell,
@@ -38,6 +36,14 @@ const navigationItems = [
   { id: 'history' as const, label: 'History', icon: History },
 ]
 
+const mobileNavigationItems = [
+  { id: 'overview' as const, label: 'Overview', icon: LayoutDashboard },
+  { id: 'banks' as const, label: 'Banks', icon: Building2 },
+  { id: 'goals' as const, label: 'Goals', icon: Target },
+  { id: 'transactions' as const, label: 'Withdraw', icon: ArrowDownCircle },
+  { id: 'history' as const, label: 'History', icon: History },
+]
+
 export function Layout({ children }: LayoutProps) {
   const { user, signOut } = useAuth()
   const { isDark: isDarkMode, toggleTheme: toggleDarkMode } = useDarkMode()
@@ -45,10 +51,8 @@ export function Layout({ children }: LayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview')
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false)
-  const [mobileFloatMenuOpen, setMobileFloatMenuOpen] = useState(false)
   const sidebarRef = useRef<HTMLDivElement>(null)
   const avatarMenuRef = useRef<HTMLDivElement>(null)
-  const floatMenuRef = useRef<HTMLDivElement>(null)
 
   // Scroll to top on tab change
   useEffect(() => {
@@ -87,17 +91,6 @@ export function Layout({ children }: LayoutProps) {
     }
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [avatarMenuOpen])
-
-  useEffect(() => {
-    if (!mobileFloatMenuOpen) return
-    const handler = (e: MouseEvent) => {
-      if (floatMenuRef.current && !floatMenuRef.current.contains(e.target as Node)) {
-        setMobileFloatMenuOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [mobileFloatMenuOpen])
 
   // Listen for external tab change requests
   useEffect(() => {
@@ -261,7 +254,7 @@ export function Layout({ children }: LayoutProps) {
 
           {/* User Info Container */}
           <div className={`flex items-center gap-3 px-3 py-2.5 rounded-xl border border-stone-200/70 dark:border-white/[0.06] bg-stone-50/50 dark:bg-[#12141c]/50 ${sidebarCollapsed ? 'justify-center' : ''}`}>
-            <div className="w-9 h-9 rounded-xl bg-stone-900 dark:bg-[#161924] border border-amber-500/30 flex items-center justify-center text-amber-400 font-mono font-bold text-xs shadow-sm flex-shrink-0">
+            <div className="w-9 h-9 rounded-full bg-stone-900 dark:bg-[#161924] border border-amber-500/30 flex items-center justify-center text-amber-400 font-mono font-bold text-xs shadow-sm flex-shrink-0">
               {userInitials}
             </div>
             {!sidebarCollapsed && (
@@ -290,22 +283,22 @@ export function Layout({ children }: LayoutProps) {
       </aside>
 
       {/* Mobile Header */}
-      <header className="lg:hidden fixed top-0 left-0 right-0 h-14 bg-white/95 dark:bg-[#0f121b]/95 backdrop-blur-md border-b border-stone-200/90 dark:border-white/[0.08] z-40 flex items-center justify-between px-4">
+      <header className="lg:hidden fixed top-0 left-0 right-0 h-20 rounded-b-3xl bg-gradient-to-br from-[#B8D41E] via-[#AECC14] to-[#8AA30D] text-white border-b border-[#8AA30D]/40 shadow-md shadow-[#AECC14]/20 z-40 flex items-center justify-between px-5">
         <button
           onClick={toggleDarkMode}
-          className="p-2 rounded-lg hover:bg-stone-100 dark:hover:bg-white/[0.05] transition-colors"
+          className="p-2 rounded-full text-white hover:bg-white/15 transition-colors"
         >
-          {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-stone-600" />}
+          {isDarkMode ? <Sun className="w-4 h-4 text-white" /> : <Moon className="w-4 h-4 text-white" />}
         </button>
 
-        <h1 className="font-display font-semibold text-stone-900 dark:text-white text-sm">
+        <h1 className="font-display font-semibold text-white text-sm">
           {activeTab === 'overview' ? 'Terminal' : navigationItems.find(item => item.id === activeTab)?.label}
         </h1>
 
         <div className="relative" ref={avatarMenuRef}>
           <div
             onClick={() => setAvatarMenuOpen(v => !v)}
-            className="w-8 h-8 rounded-lg bg-stone-900 dark:bg-[#161924] border border-amber-500/30 flex items-center justify-center text-amber-400 font-mono font-semibold text-xs cursor-pointer"
+            className="w-9 h-9 rounded-full bg-white/20 border-2 border-white/60 flex items-center justify-center text-white font-mono font-semibold text-xs cursor-pointer shadow-sm hover:bg-white/30 transition-colors"
           >
             {userInitials}
           </div>
@@ -317,7 +310,7 @@ export function Layout({ children }: LayoutProps) {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.92, y: -6 }}
                 transition={{ duration: 0.15, ease: 'easeOut' }}
-                className="absolute right-0 top-10 w-52 bg-white dark:bg-[#11131a] rounded-xl shadow-xl border border-stone-200 dark:border-white/[0.08] overflow-hidden z-50 font-mono"
+                className="absolute right-0 top-11 w-52 bg-white dark:bg-[#11131a] rounded-xl shadow-xl border border-stone-200 dark:border-white/[0.08] overflow-hidden z-50 font-mono"
               >
                 {/* User info */}
                 <div className="px-4 py-3 border-b border-stone-100 dark:border-white/[0.06]">
@@ -351,30 +344,30 @@ export function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content Area */}
-      <main className={`min-h-screen transition-all duration-300 ${sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-72'} pt-16 lg:pt-0 pb-24 lg:pb-0`}>
+      <main className={`min-h-screen transition-all duration-300 ${sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-72'} pt-20 lg:pt-0 pb-24 lg:pb-0`}>
         {/* Desktop Top Bar */}
-        <div className="hidden lg:flex h-14 items-center px-6 border-b border-stone-200/90 dark:border-white/[0.08] bg-white/90 dark:bg-[#0f121b]/90 backdrop-blur-md sticky top-0 z-30">
+        <div className="hidden lg:flex h-20 rounded-b-3xl items-center px-6 border-b border-[#8AA30D]/40 bg-gradient-to-br from-[#B8D41E] via-[#AECC14] to-[#8AA30D] text-white shadow-md shadow-[#AECC14]/20 sticky top-0 z-30">
           <div className="flex-1" />
 
           <div className="flex-1 flex items-center justify-end gap-3">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-stone-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/80" />
               <input
                 type="text"
                 placeholder="Search assets, banks, goals..."
-                className="pl-9 pr-4 py-1.5 w-64 bg-stone-100/80 dark:bg-[#14161f] border border-stone-200/80 dark:border-white/[0.08] rounded-xl text-xs text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:border-amber-500/50 font-mono transition-all"
+                className="pl-9 pr-4 py-1.5 w-64 bg-white/20 border border-white/30 rounded-xl text-xs text-white placeholder:text-white/75 focus:outline-none focus:bg-white/25 focus:border-white/60 font-mono transition-all"
               />
             </div>
 
             {/* Notifications */}
-            <button className="relative p-2 rounded-xl text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/[0.05] transition-colors">
+            <button className="relative p-2 rounded-xl text-white hover:bg-white/15 transition-colors">
               <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-white rounded-full"></span>
             </button>
 
             {/* Settings */}
-            <button className="p-2 rounded-xl text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/[0.05] transition-colors">
+            <button className="p-2 rounded-xl text-white hover:bg-white/15 transition-colors">
               <Settings className="w-4 h-4" />
             </button>
           </div>
@@ -387,128 +380,59 @@ export function Layout({ children }: LayoutProps) {
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
-        <div className="flex items-end justify-between px-4 pb-5 gap-3 pointer-events-none">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-white dark:bg-[#0f121b] border-t border-stone-200/90 dark:border-white/[0.08] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.35)]">
+        <div className="grid grid-cols-5 items-end h-[68px] px-1 pb-2.5">
+          {mobileNavigationItems.map((item) => {
+            const Icon = item.icon
+            const isActive = activeTab === item.id
+            const isGoal = item.id === 'goals'
 
-          {/* Left glass pill */}
-          <div className="pointer-events-auto flex items-center gap-0.5 px-1.5 py-1.5 rounded-2xl backdrop-blur-xl bg-white/70 dark:bg-slate-800/70 border border-white/50 dark:border-slate-700/50 shadow-glass dark:shadow-glass-dark">
-            {navigationItems.slice(0, 3).map((item) => {
-              const Icon = item.icon
-              const isActive = activeTab === item.id
+            if (isGoal) {
               return (
-                <motion.button
+                <button
                   key={item.id}
                   onClick={() => handleTabChange(item.id)}
-                  className={`relative flex flex-col items-center gap-1 py-2 px-3 rounded-xl transition-all ${isActive
-                      ? 'text-primary-600 dark:text-primary-400'
-                      : 'text-slate-500 dark:text-slate-400'
-                    }`}
-                  whileTap={{ scale: 0.93 }}
+                  className="flex flex-col items-center justify-end gap-1.5 focus:outline-none"
                 >
-                  {isActive && (
-                    <motion.div
-                      layoutId="mobileActiveTab"
-                      className="absolute inset-0 bg-primary-100 dark:bg-primary-900/40 rounded-xl"
-                      transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                    />
-                  )}
-                  <Icon className={`w-5 h-5 relative z-10 ${isActive ? 'text-primary-500' : ''}`} />
-                  <span className={`text-[10px] font-medium relative z-10 leading-none ${isActive ? 'text-primary-600 dark:text-primary-400' : ''}`}>
+                  <motion.div
+                    whileTap={{ scale: 0.92 }}
+                    className={`w-14 h-14 -mt-7 rounded-full flex items-center justify-center text-white border-4 border-white dark:border-[#0f121b] transition-all ${
+                      isActive ? 'ring-2 ring-[#E7332A]/40 scale-105' : ''
+                    }`}
+                    style={{
+                      backgroundColor: '#E7332A',
+                      boxShadow: '0 8px 20px rgba(231, 51, 42, 0.4)',
+                    }}
+                  >
+                    <Icon className="w-6 h-6" />
+                  </motion.div>
+                  <span
+                    className={`text-[10px] leading-none font-semibold ${
+                      isActive ? 'text-[#E7332A]' : 'text-stone-500 dark:text-stone-400'
+                    }`}
+                  >
                     {item.label}
                   </span>
-                </motion.button>
+                </button>
               )
-            })}
-          </div>
+            }
 
-          {/* Center — active secondary tab badge (Withdraw or History) */}
-          <AnimatePresence mode="wait">
-            {(activeTab === 'transactions' || activeTab === 'history') && (() => {
-              const item = navigationItems.find(n => n.id === activeTab)!
-              const Icon = item.icon
-              return (
-                <motion.div
-                  key={activeTab}
-                  initial={{ opacity: 0, scale: 0.7, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.7, y: 10 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-                  className="pointer-events-auto flex flex-col items-center gap-1 px-4 py-2.5 rounded-2xl backdrop-blur-xl bg-primary-500/90 dark:bg-primary-600/90 border border-primary-400/50 shadow-[0_0_20px_rgba(99,102,241,0.35)] text-white"
-                >
-                  <Icon className="w-5 h-5" />
-                  <span className="text-[10px] font-semibold leading-none">{item.label}</span>
-                </motion.div>
-              )
-            })()}
-          </AnimatePresence>
-
-          {/* Right — premium circular Menu button with popup */}
-          <div ref={floatMenuRef} className="pointer-events-auto relative flex-shrink-0">
-
-            {/* Popup: Withdraw & History */}
-            <AnimatePresence>
-              {mobileFloatMenuOpen && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.8, y: 16 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.8, y: 16 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                  className="absolute bottom-full right-0 mb-3 flex flex-col gap-2"
-                >
-                  {navigationItems.slice(3).map((item, i) => {
-                    const Icon = item.icon
-                    const isActive = activeTab === item.id
-                    return (
-                      <motion.button
-                        key={item.id}
-                        initial={{ opacity: 0, x: 12 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: i * 0.06 }}
-                        onClick={() => { handleTabChange(item.id); setMobileFloatMenuOpen(false) }}
-                        className={`flex items-center gap-2.5 pl-3 pr-4 py-2.5 rounded-xl backdrop-blur-xl border transition-all ${isActive
-                            ? 'bg-stone-900 border-amber-500/50 text-amber-400 shadow-lg'
-                            : 'bg-white/90 dark:bg-[#11131a]/90 border-stone-200 dark:border-white/[0.08] text-stone-700 dark:text-stone-200 shadow-sm'
-                          }`}
-                        whileTap={{ scale: 0.92 }}
-                      >
-                        <Icon className="w-4 h-4 flex-shrink-0" />
-                        <span className="text-xs font-mono font-medium">{item.label}</span>
-                      </motion.button>
-                    )
-                  })}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Sovereign circle button */}
-            <motion.button
-              onClick={() => setMobileFloatMenuOpen(prev => !prev)}
-              className="relative w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-amber-400 overflow-hidden border border-amber-500/30"
-              style={{
-                background: 'linear-gradient(135deg, #181b24 0%, #0d0f15 100%)',
-                boxShadow: mobileFloatMenuOpen
-                  ? '0 0 0 2px rgba(197,160,89,0.5), 0 8px 24px rgba(0,0,0,0.6)'
-                  : '0 0 0 1px rgba(197,160,89,0.2), 0 6px 18px rgba(0,0,0,0.5)',
-              }}
-              whileTap={{ scale: 0.88 }}
-              animate={{ rotate: mobileFloatMenuOpen ? 90 : 0 }}
-              transition={{ type: 'spring', stiffness: 350, damping: 22 }}
-            >
-              <span className="absolute inset-0 rounded-full border border-white/5 pointer-events-none" />
-              <AnimatePresence mode="wait">
-                {mobileFloatMenuOpen ? (
-                  <motion.span key="x" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }}>
-                    <X className="w-5 h-5 text-amber-400" />
-                  </motion.span>
-                ) : (
-                  <motion.span key="menu" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }}>
-                    <Menu className="w-5 h-5 text-amber-400" />
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </motion.button>
-          </div>
-
+            return (
+              <motion.button
+                key={item.id}
+                onClick={() => handleTabChange(item.id)}
+                whileTap={{ scale: 0.92 }}
+                className={`flex flex-col items-center justify-end gap-1.5 focus:outline-none transition-colors ${
+                  isActive
+                    ? 'text-[#8AA30D] dark:text-[#AECC14]'
+                    : 'text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300'
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                <span className="text-[10px] font-medium leading-none">{item.label}</span>
+              </motion.button>
+            )
+          })}
         </div>
       </nav>
 
