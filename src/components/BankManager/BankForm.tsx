@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { Plus, X, Building2 } from 'lucide-react'
 import { Bank, BankFormData } from '../../types/bank'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 
 interface BankFormProps {
   formData: BankFormData
@@ -19,13 +21,35 @@ export function BankForm({
   onChange,
   onCancel
 }: BankFormProps) {
-  return (
+  const isMobile = window.matchMedia('(max-width: 767px)').matches
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [])
+
+  return createPortal(
     <motion.div
-      initial={{ opacity: 0, height: 0 }}
-      animate={{ opacity: 1, height: 'auto' }}
-      exit={{ opacity: 0, height: 0 }}
-      className="bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] rounded-2xl shadow-sm overflow-hidden"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end bg-black/60 backdrop-blur-sm overflow-hidden"
     >
+      <AnimatePresence propagate>
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="bank-form-title"
+          initial={isMobile ? { y: '100%' } : { x: '100%' }}
+          animate={{ x: 0, y: 0 }}
+          exit={isMobile ? { y: '100%' } : { x: '100%' }}
+          transition={{ type: 'spring', stiffness: 340, damping: 34 }}
+          className="w-full max-h-[90dvh] md:max-h-none md:h-full md:max-w-lg bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] rounded-t-2xl md:rounded-none md:rounded-l-2xl shadow-2xl overflow-y-auto"
+        >
       {/* Header */}
       <div className="px-4 py-3 border-b border-stone-100 dark:border-white/[0.06] flex items-center justify-between">
         <div className="flex items-center gap-2.5">
@@ -37,7 +61,7 @@ export function BankForm({
             )}
           </div>
           <div>
-            <h3 className="text-sm font-display font-bold text-stone-900 dark:text-white leading-tight">
+            <h3 id="bank-form-title" className="text-sm font-display font-bold text-stone-900 dark:text-white leading-tight">
               {editingBank ? 'Edit Bank' : 'New Bank'}
             </h3>
             <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-tight">
@@ -129,6 +153,9 @@ export function BankForm({
           </button>
         </div>
       </form>
-    </motion.div>
+        </motion.div>
+      </AnimatePresence>
+    </motion.div>,
+    document.body
   )
 }

@@ -1,7 +1,9 @@
+import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { Goal } from '../../lib/supabase'
 import { categories } from '../../types/goal'
 import { Target, X, Calendar, DollarSign, Tag, FileText } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 
 interface GoalFormProps {
   formData: {
@@ -34,15 +36,35 @@ export function GoalForm({
   onChange,
   onCancel,
 }: GoalFormProps) {
-  return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm overflow-y-auto">
+  const isMobile = window.matchMedia('(max-width: 767px)').matches
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [])
+
+  return createPortal(
+    <motion.div
+      className="fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end bg-black/60 backdrop-blur-sm overflow-hidden"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+    >
+      <AnimatePresence propagate>
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          transition={{ duration: 0.2 }}
-          className="w-full max-w-xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] rounded-2xl shadow-2xl overflow-hidden my-8"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="goal-form-title"
+          initial={isMobile ? { y: '100%' } : { x: '100%' }}
+          animate={{ x: 0, y: 0 }}
+          exit={isMobile ? { y: '100%' } : { x: '100%' }}
+          transition={{ type: 'spring', stiffness: 340, damping: 34 }}
+          className="w-full max-h-[90dvh] md:max-h-none md:h-full md:max-w-xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] rounded-t-2xl md:rounded-none md:rounded-l-2xl shadow-2xl overflow-y-auto"
         >
           {/* Executive Header */}
           <div className="flex items-center justify-between p-5 sm:p-6 border-b border-stone-100 dark:border-white/[0.06] bg-stone-50/50 dark:bg-[#12141c]/50">
@@ -54,7 +76,7 @@ export function GoalForm({
                 <p className="text-[10px] font-mono tracking-widest uppercase text-amber-600 dark:text-amber-400 font-semibold">
                   Capital Planning // Objective
                 </p>
-                <h3 className="text-lg font-display font-bold text-stone-900 dark:text-white leading-tight">
+                <h3 id="goal-form-title" className="text-lg font-display font-bold text-stone-900 dark:text-white leading-tight">
                   {editingGoal ? 'Update Milestone Objective' : 'Establish New Capital Goal'}
                 </h3>
               </div>
@@ -198,7 +220,8 @@ export function GoalForm({
             </div>
           </form>
         </motion.div>
-      </div>
-    </AnimatePresence>
+      </AnimatePresence>
+    </motion.div>,
+    document.body
   )
 }

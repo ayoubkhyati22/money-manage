@@ -7,7 +7,7 @@ import { TransactionManager } from './TransactionManager'
 import { TransactionHistory } from './TransactionHistory'
 import { OverviewCards } from './OverviewCards/index'
 import { toast } from '../lib/toast'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { ErrorBoundary } from './ErrorBoundary'
 
 type ActiveTab = 'overview' | 'goals' | 'banks' | 'transactions' | 'history' | 'dca' | 'stocks'
@@ -15,15 +15,18 @@ type ActiveTab = 'overview' | 'goals' | 'banks' | 'transactions' | 'history' | '
 export function Dashboard() {
   const { user } = useAuth()
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview')
+  const [visitedTabs, setVisitedTabs] = useState<Set<ActiveTab>>(() => new Set(['overview']))
   const [banks, setBanks] = useState<Bank[]>([])
   const [goals, setGoals] = useState<Goal[]>([])
   const [transactions, setTransactions] = useState<TransactionWithDetails[]>([])
   const [loading, setLoading] = useState(true)
+  const [hasLoadedData, setHasLoadedData] = useState(false)
 
   // Listen for tab changes from Layout
   useEffect(() => {
     const handleTabChange = (event: CustomEvent<ActiveTab>) => {
       setActiveTab(event.detail)
+      setVisitedTabs((visited) => new Set(visited).add(event.detail))
     }
 
     window.addEventListener('tabChange', handleTabChange as EventListener)
@@ -45,6 +48,7 @@ export function Dashboard() {
       toast.error('Error loading data: ' + msg)
     } finally {
       setLoading(false)
+      setHasLoadedData(true)
     }
   }
 
@@ -97,8 +101,8 @@ export function Dashboard() {
       exit: { opacity: 0, y: -20 }
     }
 
-    const renderContent = () => {
-      switch (activeTab) {
+    const renderContent = (tab: ActiveTab) => {
+      switch (tab) {
         case 'overview':
           return <OverviewCards banks={banks} goals={goals} transactions={transactions} onRefresh={refreshAllData} />
         case 'goals':
@@ -137,7 +141,7 @@ export function Dashboard() {
       }
     }
 
-    if (loading) {
+    if (loading && !hasLoadedData) {
       return (
             <div className="space-y-6 max-w-7xl mx-auto">
               {/* Terminal Header Skeleton */}
@@ -170,24 +174,28 @@ export function Dashboard() {
 
               return (
               <div className="min-h-[calc(100vh-8rem)]">
-                <ErrorBoundary
-                  fallbackTitle="View Rendering Issue"
-                  fallbackMessage="An issue occurred loading this section. Click below to refresh your ledger data."
-                  onReset={refreshAllData}
-                >
-                  <AnimatePresence mode="wait">
+                {Array.from(visitedTabs).map((tab) => {
+                  const isActive = tab === activeTab
+
+                  return (
                     <motion.div
-                      key={activeTab}
+                      key={tab}
+                      hidden={!isActive}
                       variants={pageVariants}
-                      initial="initial"
-                      animate="enter"
-                      exit="exit"
+                      initial={false}
+                      animate={isActive ? 'enter' : 'initial'}
                       transition={{ duration: 0.3, ease: 'easeOut' }}
                     >
-                      {renderContent()}
+                      <ErrorBoundary
+                        fallbackTitle="View Rendering Issue"
+                        fallbackMessage="An issue occurred loading this section. Click below to refresh your ledger data."
+                        onReset={refreshAllData}
+                      >
+                        {renderContent(tab)}
+                      </ErrorBoundary>
                     </motion.div>
-                  </AnimatePresence>
-                </ErrorBoundary>
+                  )
+                })}
               </div>
               )
 }

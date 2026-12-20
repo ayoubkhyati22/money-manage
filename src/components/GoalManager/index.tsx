@@ -14,7 +14,7 @@ import { GoalCard } from './GoalCard'
 import { AllocationsModal } from './AllocationsModal'
 import { GoalDetailPage } from './GoalDetailPage'
 import { bankService } from '../../services/bankService'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ErrorBoundary } from '../ErrorBoundary'
 
 function safeFormatDate(dateStr: string | null | undefined, fmt: string = 'yyyy-MM-dd'): string {
@@ -698,16 +698,18 @@ export function GoalManager({ goals, banks, onUpdate, onBanksUpdate }: GoalManag
       )}
 
       {/* ── 4. FORMS & MODALS ── */}
-      {showForm && (
-        <GoalForm
-          formData={formData}
-          editingGoal={editingGoal}
-          loading={loading}
-          onSubmit={handleSubmit}
-          onChange={setFormData}
-          onCancel={resetForm}
-        />
-      )}
+      <AnimatePresence>
+        {showForm && (
+          <GoalForm
+            formData={formData}
+            editingGoal={editingGoal}
+            loading={loading}
+            onSubmit={handleSubmit}
+            onChange={setFormData}
+            onCancel={resetForm}
+          />
+        )}
+      </AnimatePresence>
 
       {showAddMoneyForm && selectedObjective && (
         <AddMoneyForm
