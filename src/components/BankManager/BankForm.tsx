@@ -37,7 +37,7 @@ export function BankForm({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end bg-black/60 backdrop-blur-sm overflow-hidden"
+      className="fixed inset-0 z-[60] flex items-end md:items-stretch md:justify-end bg-black/60 backdrop-blur-sm overflow-hidden"
     >
       <AnimatePresence propagate>
         <motion.div
@@ -72,7 +72,7 @@ export function BankForm({
         <button
           type="button"
           onClick={onCancel}
-          className="p-1.5 rounded-lg text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/[0.06] transition-colors"
+          className="flex h-8 w-8 items-center justify-center rounded-full text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-600 dark:hover:bg-white/[0.06] dark:hover:text-stone-200"
         >
           <X className="w-4 h-4" />
         </button>
@@ -133,7 +133,7 @@ export function BankForm({
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-5 py-2 rounded-full text-xs font-semibold bg-stone-900 dark:bg-white text-white dark:text-stone-900 shadow-sm hover:bg-stone-800 dark:hover:bg-stone-100 active:scale-95 disabled:opacity-60 transition-all"
+            className="bank-button-primary min-h-0 flex-1 gap-1.5 px-5 py-2 text-xs sm:flex-none"
           >
             {loading ? (
               <>
@@ -147,7 +147,7 @@ export function BankForm({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-full text-xs font-semibold bg-stone-100 dark:bg-white/[0.06] text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-white/[0.1] transition-colors"
+            className="bank-button-secondary min-h-0 px-4 py-2 text-xs"
           >
             Cancel
           </button>

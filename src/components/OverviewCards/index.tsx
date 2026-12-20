@@ -19,7 +19,6 @@ import {
   Wallet,
   Activity,
   ArrowRight,
-  FileText,
   Award
 } from 'lucide-react'
 import { motion } from 'framer-motion'
@@ -357,11 +356,6 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
     setTimeout(() => setCopied(false), 2000)
   }
 
-  // User display name
-  const cardHolderName = user?.email
-    ? user.email.split('@')[0].replace(/[._-]/g, ' ').toUpperCase()
-    : 'PATRIMOINE CLIENT'
-
   if (loading) {
     return (
       <div className="space-y-6 max-w-7xl mx-auto">
@@ -391,7 +385,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
   }
 
   return (
-    <div className="space-y-7 max-w-7xl mx-auto">
+    <div className="space-y-8 max-w-7xl mx-auto">
       {/* ── 1. COMMAND HEADER & PORTFOLIO TELEMETRY ── */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
@@ -399,9 +393,10 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-stone-200 dark:border-white/[0.06]"
       >
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-stone-900 dark:text-white tracking-tight">
-            Dashboard
+          <h1 className="text-2xl sm:text-3xl font-sans font-semibold text-stone-900 dark:text-white tracking-tight">
+            Overview
           </h1>
+          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">Your money at a glance</p>
         </div>
 
         {/* Quick Utilities */}
@@ -409,7 +404,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
           {/* Visa Proof of Funds / Solvency Declaration */}
           <button
             onClick={() => setIsVisaModalOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-stone-950 shadow-sm transition-all active:scale-95"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#AECC14] hover:bg-[#9eb913] text-stone-950 shadow-sm transition-all active:scale-95"
             title="Generate Official Visa Assets & Solvency Statement (PDF)"
           >
             <Award className="w-4 h-4 text-stone-950" />
@@ -421,12 +416,12 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
           <button
             onClick={toggleMask}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium border transition-all ${isMasked
-              ? 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300 shadow-sm'
+              ? 'bg-[#AECC14]/10 border-[#AECC14]/40 text-[#71850b] dark:text-[#d4ed55] shadow-sm'
               : 'bg-white dark:bg-[#12141c] border-stone-200 dark:border-white/[0.08] text-stone-600 dark:text-stone-300 hover:border-stone-300 dark:hover:border-white/20'
               }`}
             title={isMasked ? 'Reveal asset balances' : 'Mask asset balances'}
           >
-            {isMasked ? <EyeOff className="w-4 h-4 text-amber-500" /> : <Eye className="w-4 h-4 text-stone-400" />}
+            {isMasked ? <EyeOff className="w-4 h-4 text-[#8AA30D] dark:text-[#AECC14]" /> : <Eye className="w-4 h-4 text-stone-400" />}
             <span>{isMasked ? 'Balances Masked' : 'Mask Balances'}</span>
           </button>
 
@@ -437,240 +432,142 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-[#12141c] border border-stone-200 dark:border-white/[0.08] text-stone-600 dark:text-stone-300 hover:border-stone-300 dark:hover:border-white/20 transition-all active:scale-95"
             title="Synchronize all banking data"
           >
-            <RotateCw className={`w-4 h-4 text-stone-400 ${isRefreshing ? 'animate-spin text-amber-500' : ''}`} />
+            <RotateCw className={`w-4 h-4 text-stone-400 ${isRefreshing ? 'animate-spin text-[#8AA30D] dark:text-[#AECC14]' : ''}`} />
             <span className="hidden sm:inline">Synchronize</span>
           </button>
         </div>
       </motion.div>
 
-      {/* ── 2. THE SOVEREIGN CORE: LUXURY CARD & ASSET MATRIX ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Physical-Grade Titanium & Obsidian Card */}
+      {/* ── 2. ACCOUNT SUMMARY ── */}
+      <div className="space-y-6">
         <motion.div
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.35 }}
-          className="lg:col-span-5 relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl overflow-hidden titanium-card text-white min-h-[260px] group"
+          className="space-y-4 pb-6 border-b border-stone-200 dark:border-white/[0.08]"
         >
-          {/* Subtle Guilloché / Hairline Texture */}
-          <div
-            className="absolute inset-0 pointer-events-none opacity-40 mix-blend-overlay"
-            style={{
-              backgroundImage: `radial-gradient(circle at 100% 0%, rgba(197, 160, 89, 0.25) 0%, transparent 50%), repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 12px)`,
-            }}
-          />
-
-          {/* Ambient Lighting Sheen */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/[0.07] rounded-full blur-3xl pointer-events-none" />
-
-          {/* Card Center: Total Net Worth */}
-          <div className="relative z-10 my-4">
-            <div className="flex items-center justify-between mb-1.5">
-              <p className="text-[11px] font-mono tracking-wider uppercase text-stone-400">
-                Consolidated Net Assets
-              </p>
-              <span className="text-[10px] font-mono text-amber-400/80">MAD // MOROCCAN DIRHAM</span>
-            </div>
-
-            <div className="flex items-baseline gap-2.5">
-              <span className="text-3xl sm:text-4xl font-mono font-bold tracking-tight text-white tabular-num">
-                {formatMAD(totalNetWorth)}
-              </span>
-              <span className="text-sm font-mono font-semibold text-amber-400">MAD</span>
-              <button
-                onClick={copyNetWorth}
-                className="p-1 rounded-md text-stone-400 hover:text-white transition-colors ml-1"
-                title="Copy net worth"
-              >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              </button>
-            </div>
-
-            <p className="text-[11px] text-stone-400/80 mt-1 flex items-center gap-1.5">
-              <span>{banks.length} Connected Accounts</span>
-              <span>•</span>
-              <span>{goals.length} Strategic Goals</span>
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm font-medium text-stone-500 dark:text-stone-400">
+              Total balance
             </p>
+            <button
+              onClick={copyNetWorth}
+              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/[0.06] dark:hover:text-white transition-colors"
+              title="Copy total balance"
+            >
+              {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+              <span>{copied ? 'Copied' : 'Copy'}</span>
+            </button>
           </div>
 
-          {/* Card Bottom Row: Cardholder & Status */}
-          <div className="relative z-10 pt-3 border-t border-white/[0.08] flex items-center justify-between">
-            <div>
-              <p className="text-[9px] font-mono uppercase tracking-widest text-stone-500">Portfolio Owner</p>
-              <p className="text-xs font-mono tracking-wider font-semibold text-stone-200">
-                {cardHolderName}
-              </p>
-            </div>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="text-4xl sm:text-5xl lg:text-6xl font-sans font-extrabold tracking-tight text-stone-900 dark:text-white tabular-num">
+              {formatMAD(totalNetWorth)}
+            </span>
+            <span className="text-base sm:text-lg font-medium text-[#8AA30D] dark:text-[#AECC14]">MAD</span>
           </div>
+
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            Across {banks.length} bank accounts and your investment portfolio
+          </p>
         </motion.div>
 
-        {/* Capital Matrix (4 Precision Quadrants) */}
+        {/* Account breakdown */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.08 }}
-          className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3"
         >
-          {/* Quadrant 1: Liquid Reserves */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] hover:border-stone-300 dark:hover:border-white/20 transition-all flex flex-col justify-between shadow-sm">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                  <Building2 className="w-4 h-4" />
-                </div>
-                <span className="text-xs font-mono font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">
-                  Liquid Cash
-                </span>
+          <div className="min-w-0 rounded-2xl border border-stone-200/90 dark:border-white/[0.08] bg-white dark:bg-[#121520] p-4 shadow-sm">
+            <div className="flex items-center gap-2.5 mb-4">
+              <div className="w-9 h-9 rounded-xl bg-[#AECC14]/10 text-[#8AA30D] dark:text-[#AECC14] flex items-center justify-center shrink-0">
+                <Building2 className="w-4 h-4" />
               </div>
-              <span className="text-[11px] font-mono text-stone-400 dark:text-stone-500">
-                {banks.length} Accounts
-              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-stone-800 dark:text-stone-100">Bank cash</p>
+                <p className="text-xs text-stone-400">{banks.length} accounts</p>
+              </div>
             </div>
-
-            <div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-xl sm:text-2xl font-mono font-bold text-stone-900 dark:text-white tabular-num">
-                  {formatMAD(totalLiquidCash)}
-                </span>
-                <span className="text-xs font-mono text-stone-400">MAD</span>
-              </div>
+            <div className="flex flex-wrap items-baseline gap-x-1.5">
+              <span className="text-lg sm:text-xl font-bold text-stone-900 dark:text-white tabular-num">
+                {formatMAD(totalLiquidCash)}
+              </span>
+              <span className="text-xs font-medium text-stone-400">MAD</span>
             </div>
           </div>
 
-          {/* Quadrant 2: Committed Capital in Goals */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] hover:border-stone-300 dark:hover:border-white/20 transition-all flex flex-col justify-between shadow-sm">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                  <Target className="w-4 h-4" />
-                </div>
-                <span className="text-xs font-mono font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">
-                  Secured Goals
-                </span>
+          <div className="min-w-0 rounded-2xl border border-stone-200/90 dark:border-white/[0.08] bg-white dark:bg-[#121520] p-4 shadow-sm">
+            <div className="flex items-center gap-2.5 mb-4">
+              <div className="w-9 h-9 rounded-xl bg-[#E7332A]/10 text-[#E7332A] flex items-center justify-center shrink-0">
+                <Target className="w-4 h-4" />
               </div>
-              <span className="text-[11px] font-mono text-stone-400 dark:text-stone-500">
-                {goals.length} Targets
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-stone-800 dark:text-stone-100">Goal savings</p>
+                <p className="text-xs text-stone-400">{goals.length} goals</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-baseline gap-x-1.5">
+              <span className="text-lg sm:text-xl font-bold text-stone-900 dark:text-white tabular-num">
+                {formatMAD(totalCommittedSavings)}
               </span>
+              <span className="text-xs font-medium text-stone-400">MAD</span>
             </div>
-
-            <div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-xl sm:text-2xl font-mono font-bold text-stone-900 dark:text-white tabular-num">
-                  {formatMAD(totalCommittedSavings)}
-                </span>
-                <span className="text-xs font-mono text-stone-400">MAD</span>
-              </div>
-              <div className="mt-2.5 flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400 pt-2 border-t border-stone-100 dark:border-white/[0.05]">
-                <span>Goal progress</span>
-                <span className="font-mono font-medium text-amber-600 dark:text-amber-400">
-                  {totalGoalsTarget > 0 ? ((totalCommittedSavings / totalGoalsTarget) * 100).toFixed(0) : 0}% achieved
-                </span>
-              </div>
-            </div>
+            <p className="mt-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              {totalGoalsTarget > 0 ? ((totalCommittedSavings / totalGoalsTarget) * 100).toFixed(0) : 0}% of target
+            </p>
           </div>
 
-          {/* Quadrant 3: Casablanca Bourse & Equities */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] hover:border-stone-300 dark:hover:border-white/20 transition-all flex flex-col justify-between shadow-sm">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="min-w-0 rounded-2xl border border-stone-200/90 dark:border-white/[0.08] bg-white dark:bg-[#121520] p-4 shadow-sm">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <TrendingUp className="w-4 h-4" />
                 </div>
-                <span className="text-xs font-mono font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">
-                  Moroccan Bourse
-                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-stone-800 dark:text-stone-100">Investments</p>
+                  <p className="text-xs text-stone-400">Portfolio value</p>
+                </div>
               </div>
-              <span className={`text-[11px] font-mono font-bold ${stockData.totalGains >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+              <span className={`text-xs font-semibold shrink-0 ${stockData.totalGains >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                 {stockData.totalGains >= 0 ? '+' : ''}{stockData.totalGainsPercent.toFixed(1)}%
               </span>
             </div>
-
-            <div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-xl sm:text-2xl font-mono font-bold text-stone-900 dark:text-white tabular-num">
-                  {formatMAD(totalStockValuation)}
-                </span>
-                <span className="text-xs font-mono text-stone-400">MAD</span>
-              </div>
-              <div className="mt-2.5 flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400 pt-2 border-t border-stone-100 dark:border-white/[0.05]">
-                <span>Net Gain / Loss</span>
-                <span className={`font-mono font-medium ${stockData.totalGains >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}`}>
-                  {stockData.totalGains >= 0 ? '+' : ''}{formatMAD(stockData.totalGains, 0)} MAD
-                </span>
-              </div>
+            <div className="flex flex-wrap items-baseline gap-x-1.5">
+              <span className="text-lg sm:text-xl font-bold text-stone-900 dark:text-white tabular-num">
+                {formatMAD(totalStockValuation)}
+              </span>
+              <span className="text-xs font-medium text-stone-400">MAD</span>
             </div>
+            <p className={`mt-1.5 text-xs font-medium ${stockData.totalGains >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+              {stockData.totalGains >= 0 ? '+' : ''}{formatMAD(stockData.totalGains, 0)} MAD gain/loss
+            </p>
           </div>
 
-          {/* Quadrant 4: Unallocated Free Capital */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] hover:border-stone-300 dark:hover:border-white/20 transition-all flex flex-col justify-between shadow-sm">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                  <Wallet className="w-4 h-4" />
-                </div>
-                <span className="text-xs font-mono font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">
-                  Unallocated Cash
-                </span>
+          <div className="min-w-0 rounded-2xl border border-stone-200/90 dark:border-white/[0.08] bg-white dark:bg-[#121520] p-4 shadow-sm">
+            <div className="flex items-center gap-2.5 mb-4">
+              <div className="w-9 h-9 rounded-xl bg-stone-100 text-stone-600 dark:bg-white/[0.06] dark:text-stone-300 flex items-center justify-center shrink-0">
+                <Wallet className="w-4 h-4" />
               </div>
-              <span className="text-[11px] font-mono text-purple-600 dark:text-purple-400">
-                Ready to Deploy
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-stone-800 dark:text-stone-100">Available</p>
+                <p className="text-xs text-stone-400">Ready to use</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-baseline gap-x-1.5">
+              <span className="text-lg sm:text-xl font-bold text-stone-900 dark:text-white tabular-num">
+                {formatMAD(unallocatedCash)}
               </span>
+              <span className="text-xs font-medium text-stone-400">MAD</span>
             </div>
-
-            <div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-xl sm:text-2xl font-mono font-bold text-stone-900 dark:text-white tabular-num">
-                  {formatMAD(unallocatedCash)}
-                </span>
-                <span className="text-xs font-mono text-stone-400">MAD</span>
-              </div>
-              <div className="mt-2.5 flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400 pt-2 border-t border-stone-100 dark:border-white/[0.05]">
-                <span>Savings discipline index</span>
-                <span className="font-mono font-medium text-purple-600 dark:text-purple-400">
-                  {savingsAllocationRate.toFixed(0)}% secured
-                </span>
-              </div>
-            </div>
+            <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400">
+              {savingsAllocationRate.toFixed(0)}% allocated to goals
+            </p>
           </div>
         </motion.div>
       </div>
 
-      {/* ── 3. VISA & IMMIGRATION ASSET DECLARATION BANNER ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: 0.1 }}
-        className="relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-stone-900 via-[#151924] to-stone-950 border border-amber-500/30 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-      >
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-stone-950 flex-shrink-0 shadow-md">
-            <Award className="w-6 h-6 font-black" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-base sm:text-lg font-display font-bold text-white tracking-tight">
-                Consular Visa Asset Declaration & Proof of Funds
-              </h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                OFFICIAL A4 PDF
-              </span>
-            </div>
-            <p className="text-xs text-stone-400 mt-1 max-w-2xl leading-relaxed">
-              Generate a certified financial solvency document proving your total assets, liquid bank deposits, and earmarked goal allocations with justifications for your visa application — strictly excluding daily transaction logs.
-            </p>
-          </div>
-        </div>
-
-        <button
-          onClick={() => setIsVisaModalOpen(true)}
-          className="flex-shrink-0 flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 shadow-md transition-all active:scale-95 self-start sm:self-auto"
-        >
-          <FileText className="w-4 h-4 text-stone-950" />
-          <span>Generate Statement (PDF)</span>
-        </button>
-      </motion.div>
-
-      {/* ── 4. TACTILE COMMAND RAIL ── */}
+      {/* ── 3. QUICK ACTIONS ── */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -679,12 +576,12 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
       >
         {[
           {
-            title: 'Allocate Capital',
-            sub: 'Deposit into goals',
+            title: 'Savings goals',
+            sub: 'Track your progress',
             icon: Plus,
             tab: 'goals',
-            accent: 'group-hover:border-amber-500/50 group-hover:bg-amber-500/5',
-            iconBg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+            accent: 'group-hover:border-[#E7332A]/50 group-hover:bg-[#E7332A]/5',
+            iconBg: 'bg-[#E7332A]/10 text-[#E7332A]',
           },
           {
             title: 'Withdraw Funds',
@@ -695,16 +592,16 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
             iconBg: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
           },
           {
-            title: 'Manage Vaults',
-            sub: 'Connected bank accounts',
+            title: 'Bank accounts',
+            sub: 'View your balances',
             icon: Building2,
             tab: 'banks',
-            accent: 'group-hover:border-blue-500/50 group-hover:bg-blue-500/5',
-            iconBg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
+            accent: 'group-hover:border-stone-400 group-hover:bg-stone-50 dark:group-hover:bg-white/[0.03]',
+            iconBg: 'bg-stone-100 text-stone-600 dark:bg-white/[0.06] dark:text-stone-300',
           },
           {
-            title: 'Audit Ledger',
-            sub: 'Full transaction logs',
+            title: 'Transactions',
+            sub: 'View your activity',
             icon: Clock,
             tab: 'history',
             accent: 'group-hover:border-emerald-500/50 group-hover:bg-emerald-500/5',
@@ -716,7 +613,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
             <button
               key={btn.tab}
               onClick={() => navigate(btn.tab)}
-              className={`group p-4 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] shadow-sm text-left transition-all ${btn.accent} flex items-center justify-between`}
+              className={`group p-3.5 rounded-xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] text-left transition-colors ${btn.accent} flex items-center justify-between`}
             >
               <div className="flex items-center gap-3">
                 <div className={`w-9 h-9 rounded-xl ${btn.iconBg} flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-105`}>
@@ -735,7 +632,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
         })}
       </motion.div>
 
-      {/* ── 4. CASHFLOW VELOCITY & PERFORMANCE ENGINE (RECHARTS) ── */}
+      {/* ── 4. CASHFLOW ── */}
       <motion.div
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
@@ -746,12 +643,12 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
           <div>
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <h2 className="text-base font-display font-bold text-stone-900 dark:text-white">
-                Cashflow Velocity & Net Asset Trajectory
+              <h2 className="text-base font-sans font-semibold text-stone-900 dark:text-white">
+                Cash flow
               </h2>
             </div>
             <p className="text-xs text-stone-400 mt-0.5">
-              Historical inflow deposits vs withdrawal pressure across your accounts
+              Money in and out across your accounts
             </p>
           </div>
 
@@ -765,7 +662,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
                   : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
                   }`}
               >
-                Net Growth
+                Balance
               </button>
               <button
                 onClick={() => setChartMode('flow')}
@@ -784,7 +681,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
                 <button
                   key={r}
                   onClick={() => setChartRange(r)}
-                  className={`px-2.5 py-1 text-xs font-mono font-medium rounded-lg uppercase transition-colors ${chartRange === r
+                  className={`px-2.5 py-1 text-xs font-sans font-medium rounded-lg uppercase transition-colors ${chartRange === r
                     ? 'bg-white dark:bg-[#1a1d28] text-stone-900 dark:text-white shadow-sm'
                     : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
                     }`}
@@ -807,10 +704,10 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={rawChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
-                  {/* Gold Net Gradient */}
-                  <linearGradient id="goldNet" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#C5A059" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#C5A059" stopOpacity={0.0} />
+                  {/* Brand-color balance gradient */}
+                  <linearGradient id="brandNet" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#AECC14" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#AECC14" stopOpacity={0.0} />
                   </linearGradient>
 
                   {/* Emerald Inflow Gradient */}
@@ -830,14 +727,14 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
 
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 11, fill: '#78716c', fontFamily: 'monospace' }}
+                  tick={{ fontSize: 11, fill: '#78716c', fontFamily: 'system-ui, sans-serif' }}
                   axisLine={false}
                   tickLine={false}
                   dy={8}
                 />
 
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#78716c', fontFamily: 'monospace' }}
+                  tick={{ fontSize: 11, fill: '#78716c', fontFamily: 'system-ui, sans-serif' }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(val: number) => (val >= 1000 ? `${(val / 1000).toFixed(0)}k` : String(val))}
@@ -848,7 +745,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
                   content={({ active, payload, label }) => {
                     if (!active || !payload || !payload.length) return null
                     return (
-                      <div className="bg-[#0b0d12] border border-amber-500/30 rounded-xl p-3 shadow-2xl text-xs font-mono text-stone-200 min-w-[170px]">
+                      <div className="bg-[#0b0d12] border border-[#AECC14]/30 rounded-xl p-3 shadow-2xl text-xs font-sans text-stone-200 min-w-[170px]">
                         <p className="text-[10px] text-stone-400 uppercase tracking-widest pb-1 border-b border-white/10 mb-2">
                           {label}
                         </p>
@@ -873,9 +770,9 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
                     type="monotone"
                     dataKey="net"
                     name="Net Balance Flow"
-                    stroke="#C5A059"
+                    stroke="#AECC14"
                     strokeWidth={2.5}
-                    fill="url(#goldNet)"
+                    fill="url(#brandNet)"
                   />
                 ) : (
                   <>
@@ -914,16 +811,16 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-amber-500" />
-              <h3 className="text-base font-display font-bold text-stone-900 dark:text-white">
-                Active Bank Vaults
+              <Building2 className="w-4 h-4 text-[#8AA30D] dark:text-[#AECC14]" />
+              <h3 className="text-base font-sans font-semibold text-stone-900 dark:text-white">
+                My accounts
               </h3>
             </div>
             <button
               onClick={() => navigate('banks')}
-              className="text-xs font-mono font-medium text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1"
+              className="text-xs font-sans font-medium text-[#71850b] dark:text-[#AECC14] hover:underline flex items-center gap-1"
             >
-              <span>Manage all ({banks.length})</span>
+              <span>All accounts ({banks.length})</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -935,7 +832,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
               <p className="text-xs text-stone-400 mt-1 mb-4">Connect your first Moroccan or international bank account</p>
               <button
                 onClick={() => navigate('banks')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-stone-900 dark:bg-white text-white dark:text-stone-900 hover:opacity-90"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-[#AECC14] text-stone-950 hover:bg-[#9eb913]"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Bank Account
               </button>
@@ -949,7 +846,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
                   <div
                     key={bank.id}
                     onClick={() => navigate('banks')}
-                    className="p-4 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] hover:border-amber-500/30 transition-all cursor-pointer group shadow-sm"
+                    className="p-4 rounded-xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] hover:border-[#AECC14]/40 transition-colors cursor-pointer group"
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-3">
@@ -958,7 +855,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
                           {bank.logo ? (
                             <img src={bank.logo} alt={bank.name} className="w-6 h-6 object-contain" />
                           ) : (
-                            <span className="font-mono font-bold text-xs" style={{ color: id.accent }}>
+                            <span className="font-sans font-bold text-xs" style={{ color: id.accent }}>
                               {bank.name.slice(0, 2).toUpperCase()}
                             </span>
                           )}
@@ -969,21 +866,21 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
                             <h4 className="text-sm font-semibold text-stone-900 dark:text-white leading-tight">
                               {bank.name}
                             </h4>
-                            <span className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded-full border ${id.badgeBg}`}>
+                            <span className={`text-[9px] font-sans uppercase px-2 py-0.5 rounded-full border ${id.badgeBg}`}>
                               {id.tag}
                             </span>
                           </div>
-                          <p className="text-[11px] font-mono text-stone-400 mt-0.5">
+                          <p className="text-[11px] font-sans text-stone-400 mt-0.5">
                             RIB •••• {bank.id.slice(-4).toUpperCase()}
                           </p>
                         </div>
                       </div>
 
                       <div className="text-right">
-                        <p className="text-base font-mono font-bold text-stone-900 dark:text-white tabular-num">
+                        <p className="text-base font-sans font-semibold text-stone-900 dark:text-white tabular-num">
                           {formatMAD(Number(bank.balance))}
                         </p>
-                        <p className="text-[10px] font-mono text-stone-400">MAD</p>
+                        <p className="text-[10px] font-sans text-stone-400">MAD</p>
                       </div>
                     </div>
 
@@ -996,11 +893,11 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
                             style={{ width: `${Math.min(100, Math.max(5, sharePercent))}%`, backgroundColor: id.accent }}
                           />
                         </div>
-                        <span className="text-[10px] font-mono text-stone-400">
+                        <span className="text-[10px] font-sans text-stone-400">
                           {sharePercent.toFixed(0)}%
                         </span>
                       </div>
-                      <span className="text-stone-400 group-hover:text-amber-500 font-mono text-[10px] flex items-center gap-0.5">
+                      <span className="text-stone-400 group-hover:text-[#8AA30D] dark:group-hover:text-[#AECC14] font-sans text-[10px] flex items-center gap-0.5">
                         Details <ArrowRight className="w-2.5 h-2.5" />
                       </span>
                     </div>
@@ -1021,13 +918,13 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Target className="w-4 h-4 text-emerald-500" />
-              <h3 className="text-base font-display font-bold text-stone-900 dark:text-white">
-                Capital Milestones
+              <h3 className="text-base font-sans font-semibold text-stone-900 dark:text-white">
+                Savings goals
               </h3>
             </div>
             <button
               onClick={() => navigate('goals')}
-              className="text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+              className="text-xs font-sans font-medium text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
             >
               <span>View all ({goals.length})</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -1041,7 +938,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
               <p className="text-xs text-stone-400 mt-1 mb-4">Set up a savings target for emergency funds, real estate, or acquisitions</p>
               <button
                 onClick={() => navigate('goals')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-stone-900 dark:bg-white text-white dark:text-stone-900 hover:opacity-90"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-[#E7332A] text-white hover:bg-[#d32f27]"
               >
                 <Plus className="w-3.5 h-3.5" /> Create Milestone
               </button>
@@ -1079,13 +976,13 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
                           {goal.name}
                         </span>
                         {goal.category && (
-                          <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400">
+                          <span className="text-[10px] font-sans uppercase px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400">
                             {goal.category}
                           </span>
                         )}
                       </div>
 
-                      <span className={`text-xs font-mono font-bold flex-shrink-0 ${isComplete ? 'text-emerald-500' : 'text-amber-500'}`}>
+                      <span className={`text-xs font-sans font-bold flex-shrink-0 ${isComplete ? 'text-emerald-500' : 'text-amber-500'}`}>
                         {progress.toFixed(0)}%
                       </span>
                     </div>
@@ -1112,7 +1009,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
                     </div>
 
                     {/* Saved vs Target & Horizon */}
-                    <div className="flex items-center justify-between text-[11px] font-mono text-stone-400 pt-1">
+                    <div className="flex items-center justify-between text-[11px] font-sans text-stone-400 pt-1">
                       <span>
                         <strong className="text-stone-700 dark:text-stone-200">{formatMAD(current, 0)}</strong> / {formatMAD(target, 0)} MAD
                       </span>
@@ -1139,21 +1036,21 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-stone-400" />
-            <h3 className="text-base font-display font-bold text-stone-900 dark:text-white">
-              Recent Cash Movements
+            <h3 className="text-base font-sans font-semibold text-stone-900 dark:text-white">
+              Recent transactions
             </h3>
           </div>
           <button
             onClick={() => navigate('history')}
-            className="text-xs font-mono font-medium text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 flex items-center gap-1"
+            className="text-xs font-sans font-medium text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 flex items-center gap-1"
           >
-            <span>Full Audit Trail</span>
+            <span>See all</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {initialTransactions.length === 0 ? (
-          <div className="py-8 text-center text-xs text-stone-400 font-mono">
+          <div className="py-8 text-center text-xs text-stone-400 font-sans">
             No transactions logged in the primary registry
           </div>
         ) : (
@@ -1176,7 +1073,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
                       <p className="text-sm font-medium text-stone-900 dark:text-white truncate">
                         {tx.description || 'Withdrawal Dispersal'}
                       </p>
-                      <div className="flex items-center gap-2 text-[11px] font-mono text-stone-400 mt-0.5">
+                      <div className="flex items-center gap-2 text-[11px] font-sans text-stone-400 mt-0.5">
                         <span>{tx.bank_name}</span>
                         <span>•</span>
                         <span>{formattedDate}</span>
@@ -1184,7 +1081,7 @@ export function OverviewCards({ banks, goals, transactions: initialTransactions,
                     </div>
                   </div>
 
-                  <div className="text-right flex-shrink-0 font-mono">
+                  <div className="text-right flex-shrink-0 font-sans">
                     <p className="text-sm font-bold text-rose-600 dark:text-rose-400 tabular-num">
                       - {formatMAD(amount)} MAD
                     </p>

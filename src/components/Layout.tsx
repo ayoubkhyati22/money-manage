@@ -54,11 +54,6 @@ export function Layout({ children }: LayoutProps) {
   const sidebarRef = useRef<HTMLDivElement>(null)
   const avatarMenuRef = useRef<HTMLDivElement>(null)
 
-  // Scroll to top on tab change
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
-  }, [activeTab])
-
   // Dispatch tab change event
   const handleTabChange = (tabId: ActiveTab) => {
     setActiveTab(tabId)

@@ -1,30 +1,7 @@
-import { Goal } from '../../lib/supabase'
-import { Calendar, Eye, EyeOff, Check, Target, Clock, Plus, ArrowRight } from 'lucide-react'
 import { format, differenceInDays } from 'date-fns'
 import { motion } from 'framer-motion'
-import { useState } from 'react'
-
-function safeFormatDate(dateStr: string | null | undefined, fmt: string = 'MMM yyyy'): string {
-  if (!dateStr) return ''
-  try {
-    const d = new Date(dateStr)
-    if (isNaN(d.getTime())) return ''
-    return format(d, fmt)
-  } catch {
-    return ''
-  }
-}
-
-function safeDaysLeft(dateStr: string | null | undefined): number | null {
-  if (!dateStr) return null
-  try {
-    const d = new Date(dateStr)
-    if (isNaN(d.getTime())) return null
-    return differenceInDays(d, new Date())
-  } catch {
-    return null
-  }
-}
+import { Calendar, Check, Plus } from 'lucide-react'
+import { Goal } from '../../lib/supabase'
 
 interface GoalCardProps {
   goal: Goal
@@ -38,50 +15,15 @@ interface GoalCardProps {
   onViewDetails?: () => void
 }
 
-// Category styling metadata
-function getCategoryMeta(category?: string | null) {
-  const cat = (category || 'General').toLowerCase()
-  if (cat.includes('invest')) {
-    return {
-      dot: 'bg-emerald-500',
-      badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-      bar: 'bg-emerald-500',
-    }
-  }
-  if (cat.includes('emergenc')) {
-    return {
-      dot: 'bg-rose-500',
-      badge: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
-      bar: 'bg-rose-500',
-    }
-  }
-  if (cat.includes('travel')) {
-    return {
-      dot: 'bg-sky-500',
-      badge: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
-      bar: 'bg-sky-500',
-    }
-  }
-  if (cat.includes('family')) {
-    return {
-      dot: 'bg-violet-500',
-      badge: 'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20',
-      bar: 'bg-violet-500',
-    }
-  }
-  if (cat.includes('health')) {
-    return {
-      dot: 'bg-teal-500',
-      badge: 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20',
-      bar: 'bg-teal-500',
-    }
-  }
-  // Default Sovereign Amber
-  return {
-    dot: 'bg-amber-500',
-    badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-    bar: 'bg-amber-500',
-  }
+function getDaysLeft(date: string | null | undefined): number | null {
+  if (!date) return null
+  const parsedDate = new Date(date)
+  return Number.isNaN(parsedDate.getTime()) ? null : differenceInDays(parsedDate, new Date())
+}
+
+function formatTargetDate(date: string): string {
+  const parsedDate = new Date(date)
+  return Number.isNaN(parsedDate.getTime()) ? '' : format(parsedDate, 'MMM d, yyyy')
 }
 
 export function GoalCard({
@@ -92,164 +34,105 @@ export function GoalCard({
   onAddMoney,
   onViewDetails,
 }: GoalCardProps) {
-  const [localShow, setLocalShow] = useState<boolean | null>(null)
-  const showAmount = localShow !== null ? localShow : globalShow
-
-  const safeCurrent = typeof currentAmount === 'number' && !isNaN(currentAmount) ? currentAmount : 0
-  const target = goal.target_amount ? Number(goal.target_amount) : 0
-  const progress = target > 0 ? Math.min((safeCurrent / target) * 100, 100) : 0
-  const isCompleted = progress >= 100
-  const remaining = target > 0 ? Math.max(target - safeCurrent, 0) : null
-  const daysLeft = safeDaysLeft(goal.target_date)
-  const meta = getCategoryMeta(goal.category)
+  const showAmount = globalShow
+  const amount = Number.isFinite(currentAmount) ? currentAmount : 0
+  const target = Number(goal.target_amount || 0)
+  const progress = target > 0 ? Math.max(0, Math.min((amount / target) * 100, 100)) : 0
+  const isCompleted = target > 0 && amount >= target
+  const daysLeft = getDaysLeft(goal.target_date)
+  const targetDate = goal.target_date ? formatTargetDate(goal.target_date) : ''
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.25 }}
+      transition={{ delay: index * 0.03, duration: 0.2 }}
       onClick={onViewDetails}
-      className="p-5 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] hover:border-amber-500/30 transition-all cursor-pointer group flex flex-col justify-between shadow-sm relative overflow-hidden"
+      className="cursor-pointer rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition-colors hover:border-emerald-500/40 dark:border-white/[0.08] dark:bg-[#121520]"
     >
-      {/* Subtle top indicator border for completed status */}
-      {isCompleted && (
-        <div className="absolute top-0 left-0 right-0 h-1 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-      )}
-
-      <div>
-        {/* Top Header Row: Category Badge + Status + Eye */}
-        <div className="flex items-center justify-between mb-3.5">
-          <div className="flex items-center gap-2">
-            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase font-semibold border ${meta.badge}`}>
-              <span className={`w-1.5 h-1.5 rounded-full ${meta.dot}`} />
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-stone-500 dark:text-stone-400">
               {goal.category || 'General'}
             </span>
             {isCompleted && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                <Check className="w-2.5 h-2.5" /> Achieved
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+                <Check className="h-3 w-3" />
+                Complete
               </span>
             )}
           </div>
-
-          <button
-            onClick={e => {
-              e.stopPropagation()
-              setLocalShow(v => (v === null ? !globalShow : !v))
-            }}
-            className="p-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/[0.05] transition-colors"
-            title={showAmount ? 'Hide amounts' : 'Reveal amounts'}
-          >
-            {showAmount ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-          </button>
-        </div>
-
-        {/* Milestone Title & Percentage */}
-        <div className="flex items-start justify-between gap-3 mb-2">
-          <h4 className="text-base font-display font-bold text-stone-900 dark:text-white leading-tight line-clamp-1 group-hover:text-amber-500 transition-colors">
+          <h3 className="truncate text-base font-semibold text-stone-900 dark:text-white">
             {goal.name}
-          </h4>
-          <span className={`font-mono text-sm font-bold flex-shrink-0 ${isCompleted ? 'text-emerald-500' : 'text-amber-500'}`}>
-            {progress.toFixed(0)}%
-          </span>
-        </div>
-
-        {/* Primary Amount */}
-        <div className="mb-3">
-          <div className="flex items-baseline gap-1.5">
-            {showAmount ? (
-              <span className="text-2xl font-mono font-bold tracking-tight text-stone-900 dark:text-white tabular-num">
-                {currentAmount.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-              </span>
-            ) : (
-              <span className="text-2xl font-mono font-bold tracking-widest text-stone-400">
-                ••••••
-              </span>
-            )}
-            <span className="text-xs font-mono font-semibold text-stone-400">MAD</span>
-          </div>
-
-          {target > 0 && (
-            <p className="text-[11px] font-mono text-stone-400 mt-0.5">
-              Target:{' '}
-              {showAmount ? (
-                <span className="text-stone-600 dark:text-stone-300 font-medium">
-                  {target.toLocaleString('en-US')} MAD
-                </span>
-              ) : (
-                '••••••'
-              )}
-              {remaining !== null && remaining > 0 && showAmount && (
-                <span className="ml-1.5 text-stone-400">
-                  ({remaining.toLocaleString('en-US')} left)
-                </span>
-              )}
-            </p>
-          )}
-        </div>
-
-        {/* Stepped Progress Track with 25%, 50%, 75% tick marks */}
-        <div className="relative my-3">
-          <div className="h-2 bg-stone-100 dark:bg-stone-800/80 rounded-full overflow-hidden relative">
-            <motion.div
-              className={`h-full rounded-full ${
-                isCompleted
-                  ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]'
-                  : 'bg-gradient-to-r from-amber-500 to-emerald-500'
-              }`}
-              initial={{ width: 0 }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.8, ease: 'easeOut', delay: index * 0.05 }}
-            />
-          </div>
-          {/* Milestone tick marks */}
-          <div className="absolute inset-0 flex justify-between pointer-events-none px-1">
-            <span className="w-0.5 h-2 bg-stone-300 dark:bg-stone-700 opacity-60 ml-[25%]" />
-            <span className="w-0.5 h-2 bg-stone-300 dark:bg-stone-700 opacity-60 ml-[25%]" />
-            <span className="w-0.5 h-2 bg-stone-300 dark:bg-stone-700 opacity-60 ml-[25%]" />
-          </div>
+          </h3>
         </div>
       </div>
 
-      {/* Footer Horizon & Fast Action */}
-      <div className="pt-3 border-t border-stone-100 dark:border-white/[0.05] flex items-center justify-between text-xs">
-        {/* Horizon Indicator */}
-        <div className="flex items-center gap-1.5 text-[11px] font-mono text-stone-400">
-          {daysLeft !== null ? (
-            <>
-              <Clock className="w-3 h-3 text-stone-400" />
-              <span className={daysLeft < 0 ? 'text-rose-500 font-medium' : daysLeft < 30 ? 'text-amber-500 font-medium' : ''}>
-                {daysLeft < 0 ? 'Overdue' : `${daysLeft}d left`}
-              </span>
-            </>
-          ) : goal.target_date && safeFormatDate(goal.target_date) ? (
-            <>
-              <Calendar className="w-3.5 h-3.5 text-stone-400" />
-              <span>{safeFormatDate(goal.target_date, 'MMM yyyy')}</span>
-            </>
-          ) : (
-            <>
-              <Target className="w-3 h-3 text-stone-400" />
-              <span>Continuous</span>
-            </>
-          )}
+      <div className="mt-5 flex items-end justify-between gap-3">
+        <div>
+          <p className="text-xs text-stone-500 dark:text-stone-400">Saved</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-stone-900 dark:text-white">
+            {showAmount ? amount.toLocaleString('en-US') : '••••••'}
+            <span className="ml-1 text-xs font-normal text-stone-500">MAD</span>
+          </p>
         </div>
+        {target > 0 && (
+          <div className="text-right">
+            <p className="text-xs text-stone-500 dark:text-stone-400">Target</p>
+            <p className="mt-1 text-sm font-medium tabular-nums text-stone-700 dark:text-stone-200">
+              {showAmount ? `${target.toLocaleString('en-US')} MAD` : '••••••'}
+            </p>
+          </div>
+        )}
+      </div>
 
-        {/* Quick Allocate Action */}
-        <div className="flex items-center gap-1.5">
-          <button
-            onClick={e => {
-              e.stopPropagation()
-              onAddMoney()
-            }}
-            className="p-1.5 rounded-lg bg-stone-100 dark:bg-[#1a1d28] hover:bg-amber-500/10 text-stone-600 dark:text-stone-300 hover:text-amber-500 transition-colors"
-            title="Allocate money directly to this goal"
+      {target > 0 ? (
+        <div className="mt-4">
+          <div className="mb-1.5 flex justify-between text-xs text-stone-500 dark:text-stone-400">
+            <span>Progress</span>
+            <span>{progress.toFixed(0)}%</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label={`${goal.name} progress`}
+            aria-valuenow={Math.round(progress)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-white/10"
           >
-            <Plus className="w-3.5 h-3.5" />
-          </button>
-          <div className="p-1.5 text-stone-300 dark:text-stone-600 group-hover:text-amber-500 transition-colors">
-            <ArrowRight className="w-3.5 h-3.5" />
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-[width]"
+              style={{ width: `${progress}%` }}
+            />
           </div>
         </div>
+      ) : (
+        <p className="mt-4 text-xs text-stone-500 dark:text-stone-400">No target set</p>
+      )}
+
+      <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 dark:border-white/[0.06]">
+        {targetDate ? (
+          <span className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
+            <Calendar className="h-3.5 w-3.5" />
+            {daysLeft !== null && daysLeft < 0 ? 'Past due' : targetDate}
+          </span>
+        ) : (
+          <span className="text-xs text-stone-400">No deadline</span>
+        )}
+        <button
+          type="button"
+          onClick={event => {
+            event.stopPropagation()
+            onAddMoney()
+          }}
+          className="bank-button-secondary min-h-0 gap-1.5 px-2.5 py-1.5 text-xs"
+        >
+          <span className="bank-button-icon">
+            <Plus className="h-3 w-3 stroke-[2.75]" />
+          </span>
+          Add money
+        </button>
       </div>
     </motion.div>
   )

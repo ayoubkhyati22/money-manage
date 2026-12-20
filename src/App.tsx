@@ -1,6 +1,6 @@
 // src/App.tsx
-import React from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import React, { useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './hooks/useAuth'
 import { DarkModeProvider } from './hooks/useDarkMode'
 import { UIProvider } from './components/UIProvider'
@@ -9,6 +9,22 @@ import { AuthForm } from './components/AuthForm'
 import { Dashboard } from './components/Dashboard'
 import { LandingPage } from './components/LandingPage'
 import { ProtectedRoute } from './components/ProtectedRoute'
+
+function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  useEffect(() => {
+    const handleTabChange = () => window.scrollTo(0, 0)
+    window.addEventListener('tabChange', handleTabChange)
+    return () => window.removeEventListener('tabChange', handleTabChange)
+  }, [])
+
+  return null
+}
 
 function HomeRedirect() {
   const { user, loading } = useAuth()
@@ -30,6 +46,7 @@ function App() {
       <UIProvider>
         <AuthProvider>
           <BrowserRouter>
+            <ScrollToTop />
             <Routes>
               <Route path="/" element={<HomeRedirect />} />
               <Route path="/auth" element={<AuthForm />} />

@@ -6,6 +6,7 @@ interface BankCardProps {
   bank: Bank
   index: number
   isBalanceHidden: boolean
+  showBalanceInHeader?: boolean
   onToggleVisibility: (bankId: string) => void
   onClick: () => void
 }
@@ -108,7 +109,14 @@ export function getCardTheme(name: string, index: number): CardTheme {
   return fallbackThemes[index % fallbackThemes.length]
 }
 
-export function BankCard({ bank, index, isBalanceHidden, onToggleVisibility, onClick }: BankCardProps) {
+export function BankCard({
+  bank,
+  index,
+  isBalanceHidden,
+  showBalanceInHeader = false,
+  onToggleVisibility,
+  onClick,
+}: BankCardProps) {
   const theme = getCardTheme(bank.name, index)
 
   return (
@@ -166,14 +174,26 @@ export function BankCard({ bank, index, isBalanceHidden, onToggleVisibility, onC
             </h4>
           </div>
 
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); onToggleVisibility(bank.id) }}
-            className="p-1 text-white/90 hover:text-white hover:opacity-75 transition-opacity flex-shrink-0"
-            aria-label={isBalanceHidden ? 'Show balance' : 'Hide balance'}
-          >
-            {isBalanceHidden ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
-          </button>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {showBalanceInHeader && (
+              <span className="text-[10px] sm:text-xs font-mono font-semibold text-white/90 whitespace-nowrap">
+                {isBalanceHidden
+                  ? '••••'
+                  : `${Number(bank.balance).toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })} MAD`}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onToggleVisibility(bank.id) }}
+              className="p-1 text-white/90 hover:text-white hover:opacity-75 transition-opacity"
+              aria-label={isBalanceHidden ? 'Show balance' : 'Hide balance'}
+            >
+              {isBalanceHidden ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
 
         {/* Bottom row: Balance */}

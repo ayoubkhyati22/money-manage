@@ -2,9 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Import Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
 /* CSS Variables */
 :root {
   /* Primary Colors */
@@ -48,8 +45,8 @@
   --sidebar-collapsed-width: 80px;
 
   /* Typography */
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-display: var(--font-sans);
 }
 
 /* Dark Mode Variables */
@@ -110,6 +107,10 @@
   h4 { font-size: 1.25rem; font-weight: 600; }
   h5 { font-size: 1.125rem; font-weight: 500; }
   h6 { font-size: 1rem; font-weight: 500; }
+
+  button {
+    font-family: inherit;
+  }
 }
 
 /* Component Styles */
@@ -164,59 +165,68 @@
     background: currentColor;
   }
 
+  .bank-button {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold;
+    @apply transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .bank-button-primary {
+    @apply bank-button bg-stone-900 text-white shadow-sm hover:bg-stone-800;
+    @apply dark:bg-white dark:text-stone-900 dark:hover:bg-stone-100;
+  }
+
+  .bank-button-secondary {
+    @apply bank-button border border-stone-200 bg-stone-100 text-stone-700 hover:bg-stone-200;
+    @apply dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-200 dark:hover:bg-white/[0.12];
+  }
+
+  .bank-button-danger {
+    @apply bank-button bg-rose-600 text-white hover:bg-rose-700;
+  }
+
+  .bank-button-icon {
+    @apply inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#AECC14] text-stone-950;
+  }
+
+  .bank-action-button {
+    @apply flex flex-col items-center gap-2 text-xs font-medium transition-opacity hover:opacity-80;
+  }
+
+  .bank-action-icon {
+    @apply flex h-12 w-12 items-center justify-center rounded-full text-white;
+  }
+
   /* Modern Button */
   .btn-modern {
-    @apply relative inline-flex items-center justify-center gap-2;
-    @apply px-5 py-2.5 rounded-xl font-medium text-sm;
-    @apply transition-all duration-300 ease-out;
-    @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
+    @apply bank-button;
   }
 
   .btn-primary {
-    @apply btn-modern bg-primary-500 text-white;
-    @apply hover:bg-primary-600 hover:shadow-button;
-    @apply focus:ring-primary-500;
-    @apply active:scale-[0.98];
+    @apply bank-button-primary;
   }
 
   .btn-secondary {
-    @apply btn-modern bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200;
-    @apply hover:bg-slate-200 dark:hover:bg-slate-600;
-    @apply focus:ring-slate-500;
-    @apply active:scale-[0.98];
+    @apply bank-button-secondary;
   }
 
   .btn-accent {
-    @apply btn-modern bg-accent-500 text-white;
-    @apply hover:bg-accent-600 hover:shadow-glow-accent;
-    @apply focus:ring-accent-500;
-    @apply active:scale-[0.98];
+    @apply bank-button-primary;
   }
 
   .btn-success {
-    @apply btn-modern bg-success-500 text-white;
-    @apply hover:bg-success-600 hover:shadow-glow-success;
-    @apply focus:ring-success-500;
-    @apply active:scale-[0.98];
+    @apply bank-button-primary;
   }
 
   .btn-danger {
-    @apply btn-modern bg-danger-500 text-white;
-    @apply hover:bg-danger-600;
-    @apply focus:ring-danger-500;
-    @apply active:scale-[0.98];
+    @apply bank-button-danger;
   }
 
   .btn-ghost {
-    @apply btn-modern bg-transparent text-slate-600 dark:text-slate-300;
-    @apply hover:bg-slate-100 dark:hover:bg-slate-700/50;
-    @apply focus:ring-slate-500;
+    @apply bank-button-secondary;
   }
 
   .btn-outline {
-    @apply btn-modern bg-transparent border-2 border-primary-500 text-primary-500;
-    @apply hover:bg-primary-500 hover:text-white;
-    @apply focus:ring-primary-500;
+    @apply bank-button-secondary;
   }
 
   /* Icon Button */
@@ -543,8 +553,19 @@
 
 /* Focus Visible */
 :focus-visible {
-  @apply outline-none ring-2 ring-primary-500/50 ring-offset-2;
-  @apply dark:ring-offset-slate-900;
+  @apply outline-none ring-2 ring-[#AECC14]/60 ring-offset-2;
+  @apply dark:ring-offset-[#0b0d14];
+}
+
+button {
+  border-radius: 9999px;
+  font-family: inherit;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease, opacity 180ms ease, transform 180ms ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
 }
 
 /* Smooth Transitions for Dark Mode */

@@ -5,7 +5,7 @@ import { CheckCircle2, XCircle, AlertTriangle, Info, X } from 'lucide-react'
 import { toast, ToastItem, ToastVariant } from '../../lib/toast'
 
 const CFG: Record<ToastVariant, { icon: React.FC<any>; color: string; glow: string; label: string }> = {
-  success: { icon: CheckCircle2,  color: '#10d987', glow: 'rgba(16,217,135,0.30)',  label: 'Success' },
+  success: { icon: CheckCircle2,  color: '#AECC14', glow: 'rgba(174,204,20,0.18)', label: 'Success' },
   error:   { icon: XCircle,       color: '#f64f62', glow: 'rgba(246,79,98,0.30)',   label: 'Error'   },
   warning: { icon: AlertTriangle, color: '#f59e0b', glow: 'rgba(245,158,11,0.30)',  label: 'Warning' },
   info:    { icon: Info,          color: '#818cf8', glow: 'rgba(129,140,248,0.30)', label: 'Info'    },
@@ -14,6 +14,7 @@ const CFG: Record<ToastVariant, { icon: React.FC<any>; color: string; glow: stri
 function ToastCard({ item, onRemove }: { item: ToastItem; onRemove: () => void }) {
   const cfg = CFG[item.variant]
   const Icon = cfg.icon
+  const isSuccess = item.variant === 'success'
 
   useEffect(() => {
     const t = setTimeout(onRemove, item.duration)
@@ -34,18 +35,20 @@ function ToastCard({ item, onRemove }: { item: ToastItem; onRemove: () => void }
       <div
         className="relative overflow-hidden"
         style={{
-          background: 'linear-gradient(140deg, rgba(20,22,30,0.98) 0%, rgba(12,14,20,0.98) 100%)',
-          border: '1px solid rgba(255,255,255,0.07)',
+          background: 'linear-gradient(140deg, rgba(18,21,32,0.98) 0%, rgba(11,13,20,0.98) 100%)',
+          border: isSuccess ? '1px solid rgba(174,204,20,0.22)' : '1px solid rgba(255,255,255,0.07)',
           borderRadius: '22px',
           backdropFilter: 'blur(28px)',
           WebkitBackdropFilter: 'blur(28px)',
-          boxShadow: [
-            'inset 0 1px 0 rgba(255,255,255,0.06)',
-            '0 4px 20px rgba(0,0,0,0.55)',
-            '0 16px 48px rgba(0,0,0,0.40)',
-            `0 32px 80px ${cfg.glow}`,
-            `0 48px 100px ${cfg.glow}`,
-          ].join(', '),
+          boxShadow: isSuccess
+            ? `inset 0 1px 0 rgba(255,255,255,0.06), 0 12px 36px rgba(0,0,0,0.45), 0 24px 56px ${cfg.glow}`
+            : [
+                'inset 0 1px 0 rgba(255,255,255,0.06)',
+                '0 4px 20px rgba(0,0,0,0.55)',
+                '0 16px 48px rgba(0,0,0,0.40)',
+                `0 32px 80px ${cfg.glow}`,
+                `0 48px 100px ${cfg.glow}`,
+              ].join(', '),
         }}
       >
         {/* Top shimmer line */}
@@ -59,23 +62,28 @@ function ToastCard({ item, onRemove }: { item: ToastItem; onRemove: () => void }
         <div className="flex items-center gap-3 px-4 py-3.5 pr-11">
           {/* Icon badge */}
           <div
-            className="flex-shrink-0 w-9 h-9 rounded-[14px] flex items-center justify-center"
+            className={`flex h-10 w-10 flex-shrink-0 items-center justify-center ${isSuccess ? 'rounded-full' : 'rounded-[14px]'}`}
             style={{
-              background: `radial-gradient(circle at 35% 35%, ${cfg.color}30, ${cfg.color}0a)`,
-              border: `1px solid ${cfg.color}35`,
-              boxShadow: `0 0 16px ${cfg.color}20`,
+              background: isSuccess ? cfg.color : `radial-gradient(circle at 35% 35%, ${cfg.color}30, ${cfg.color}0a)`,
+              border: `1px solid ${cfg.color}${isSuccess ? '70' : '35'}`,
+              boxShadow: isSuccess ? '0 0 18px rgba(174,204,20,0.18)' : `0 0 16px ${cfg.color}20`,
             }}
           >
-            <Icon style={{ color: cfg.color, width: 17, height: 17 }} />
+            <Icon style={{ color: isSuccess ? '#121520' : cfg.color, width: 18, height: 18 }} />
           </div>
 
           {/* Text */}
           <div className="flex-1 min-w-0">
+            {isSuccess && (
+              <p className="mb-0.5 text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: cfg.color }}>
+                {cfg.label}
+              </p>
+            )}
             <p className="font-bold text-sm leading-snug" style={{ color: 'rgba(235,238,245,0.95)' }}>
               {item.title}
             </p>
             {item.message && (
-              <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color: 'rgba(255,255,255,0.38)' }}>
+              <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color: 'rgba(255,255,255,0.55)' }}>
                 {item.message}
               </p>
             )}
@@ -85,7 +93,7 @@ function ToastCard({ item, onRemove }: { item: ToastItem; onRemove: () => void }
         {/* Dismiss button */}
         <button
           onClick={onRemove}
-          className="absolute top-3 right-3 w-6 h-6 rounded-xl flex items-center justify-center transition-all"
+          className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full transition-all"
           style={{ color: 'rgba(255,255,255,0.25)' }}
           onMouseEnter={e => {
             e.currentTarget.style.background = 'rgba(255,255,255,0.08)'
@@ -96,7 +104,7 @@ function ToastCard({ item, onRemove }: { item: ToastItem; onRemove: () => void }
             e.currentTarget.style.color = 'rgba(255,255,255,0.25)'
           }}
         >
-          <X style={{ width: 11, height: 11 }} />
+          <X style={{ width: 14, height: 14 }} />
         </button>
 
         {/* Timer track */}

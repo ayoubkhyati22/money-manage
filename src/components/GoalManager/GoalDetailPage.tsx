@@ -8,14 +8,12 @@ import {
   EyeOff,
   Edit2,
   Trash2,
-  Calendar,
   Building2,
   Check,
   AlertTriangle,
   ArrowUpCircle,
   ArrowDownCircle,
   History,
-  Target
 } from 'lucide-react'
 import { Goal, Bank } from '../../lib/supabase'
 import { format, differenceInDays } from 'date-fns'
@@ -69,12 +67,9 @@ interface GoalDetailPageProps {
   onDeleteAllocation: (allocation: Allocation) => Promise<void>
 }
 
-const R = 44
-const CIRC = 2 * Math.PI * R
-
 const inputCls =
-  'w-full rounded-xl border border-stone-200 dark:border-white/[0.08] bg-stone-50 dark:bg-[#14161f] px-3.5 py-2.5 text-sm font-mono text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:border-amber-500/60 transition-colors'
-const labelCls = 'block text-xs font-mono font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-1.5'
+  'w-full rounded-xl border border-stone-200 dark:border-white/[0.08] bg-stone-50 dark:bg-[#14161f] px-3.5 py-2.5 text-sm text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:border-emerald-500/60 transition-colors'
+const labelCls = 'mb-1.5 block text-sm font-medium text-stone-700 dark:text-stone-300'
 
 const slide = {
   enter: (d: number) => ({ x: d > 0 ? 40 : -40, opacity: 0 }),
@@ -119,6 +114,10 @@ export function GoalDetailPage({
     setDir(1)
   }, [goal.id])
 
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [view, goal.id])
+
   // Load transactions when navigating to that view
   useEffect(() => {
     if (view !== 'transactions') return
@@ -158,12 +157,10 @@ export function GoalDetailPage({
   // Calculations
   const safeCurrent = typeof currentAmount === 'number' && !isNaN(currentAmount) ? currentAmount : 0
   const target = goal.target_amount ? Number(goal.target_amount) : 0
-  const progress = target > 0 ? Math.min((safeCurrent / target) * 100, 100) : 0
+  const progress = target > 0 ? Math.max(0, Math.min((safeCurrent / target) * 100, 100)) : 0
   const isCompleted = progress >= 100
   const remaining = target > 0 ? Math.max(target - safeCurrent, 0) : null
   const daysLeft = safeDaysLeft(goal.target_date)
-  const safeProgress = isNaN(progress) ? 0 : Math.max(0, Math.min(100, progress))
-  const dashOffset = CIRC - (CIRC * safeProgress) / 100
 
   const formatMAD = (amount: number, digits = 0) => {
     if (!localShow) return '••••••'
@@ -238,7 +235,7 @@ export function GoalDetailPage({
     <div className="flex items-center gap-3 px-1 mb-6">
       <button
         onClick={back}
-        className="flex items-center justify-center rounded-xl bg-stone-100 dark:bg-[#161a24] border border-stone-200/80 dark:border-white/[0.08] hover:bg-stone-200 dark:hover:bg-white/[0.05] transition-colors w-9 h-9 flex-shrink-0"
+        className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-stone-200/80 bg-stone-100 transition-colors hover:bg-stone-200 dark:border-white/[0.08] dark:bg-[#161a24] dark:hover:bg-white/[0.05]"
       >
         <ChevronLeft className="w-4 h-4 text-stone-600 dark:text-stone-300" />
       </button>
@@ -246,7 +243,7 @@ export function GoalDetailPage({
         <p className="text-base font-display font-bold text-stone-900 dark:text-white leading-tight">
           {title}
         </p>
-        {subtitle && <p className="text-xs font-mono text-stone-400 truncate mt-0.5">{subtitle}</p>}
+        {subtitle && <p className="mt-0.5 truncate text-sm text-stone-500 dark:text-stone-400">{subtitle}</p>}
       </div>
     </div>
   )
@@ -258,175 +255,136 @@ export function GoalDetailPage({
         return (
           <div className="space-y-5">
             {/* Navigation Header */}
-            <div className="flex items-center justify-between px-1">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200/90 bg-white p-3 shadow-sm dark:border-white/[0.08] dark:bg-[#121520] sm:p-4">
               <button
                 onClick={onBack}
-                className="flex items-center gap-2 text-xs font-mono text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+                className="flex items-center gap-2 text-sm text-stone-500 transition-colors hover:text-stone-900 dark:hover:text-stone-100"
               >
-                <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-stone-100 dark:bg-[#161a24] border border-stone-200/80 dark:border-white/[0.08]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full border border-stone-200/80 bg-stone-100 dark:border-white/[0.08] dark:bg-[#161a24]">
                   <ChevronLeft className="w-4 h-4 text-stone-600 dark:text-stone-300" />
                 </div>
-                <span>Back to Milestones</span>
+                <span>Back to goals</span>
               </button>
 
               <button
                 onClick={() => setLocalShow(v => !v)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#14161f] border border-stone-200 dark:border-white/[0.08] text-xs font-medium text-stone-600 dark:text-stone-300 transition-colors"
+                className="bank-button-secondary min-h-0 gap-1.5 px-3 py-1.5 text-xs"
               >
-                {localShow ? <EyeOff className="w-3.5 h-3.5 text-amber-500" /> : <Eye className="w-3.5 h-3.5 text-stone-400" />}
+                {localShow ? <EyeOff className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Eye className="w-3.5 h-3.5 text-stone-400" />}
                 <span>{localShow ? 'Mask' : 'Reveal'}</span>
               </button>
             </div>
 
-            {/* Sovereign Milestone Vault Banner */}
-            <div className="p-6 sm:p-7 rounded-2xl titanium-card text-white relative overflow-hidden">
-              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                <div className="space-y-3 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                      <Target className="w-2.5 h-2.5" />
-                      {goal.category || 'Capital Reserve'}
+            <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#121520]">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-600 dark:bg-white/[0.06] dark:text-stone-300">
+                      {goal.category || 'General'}
                     </span>
                     {isCompleted && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                        <Check className="w-2.5 h-2.5" /> Target Achieved
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+                        <Check className="h-3 w-3" />
+                        Complete
                       </span>
                     )}
                   </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight">
-                    {goal.name}
-                  </h2>
-
-                  {/* Horizon Countdown */}
-                  <div className="flex items-center gap-2 text-xs font-mono text-stone-400 flex-wrap">
-                    {goal.target_date && safeFormatDate(goal.target_date) && (
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-stone-400" />
-                        {safeFormatDate(goal.target_date, 'MMMM dd, yyyy')}
-                      </span>
-                    )}
-                    {daysLeft !== null && (
-                      <span className={`px-2 py-0.5 rounded-md ${daysLeft < 0 ? 'bg-rose-500/20 text-rose-300' : daysLeft < 30 ? 'bg-amber-500/20 text-amber-300' : 'bg-white/10 text-stone-300'}`}>
-                        {daysLeft < 0 ? `${Math.abs(daysLeft)}d overdue` : `${daysLeft} days remaining`}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Circular Gauge Ring */}
-                <div className="relative flex-shrink-0 self-center" style={{ width: 104, height: 104 }}>
-                  <svg width="104" height="104" viewBox="0 0 120 120" style={{ transform: 'rotate(-90deg)' }}>
-                    <circle cx="60" cy="60" r={R} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="8" />
-                    <motion.circle
-                      cx="60"
-                      cy="60"
-                      r={R}
-                      fill="none"
-                      stroke={isCompleted ? '#10B981' : '#C5A059'}
-                      strokeWidth="8"
-                      strokeLinecap="round"
-                      strokeDasharray={CIRC}
-                      initial={{ strokeDashoffset: CIRC }}
-                      animate={{ strokeDashoffset: dashOffset }}
-                      transition={{ duration: 1.2, ease: 'easeOut' }}
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center font-mono">
-                    <span className="text-xl font-bold text-white leading-none tabular-num">
-                      {progress.toFixed(0)}%
-                    </span>
-                    <span className="text-[9px] uppercase tracking-widest text-stone-400 mt-1">
-                      funded
-                    </span>
-                  </div>
+                  <h2 className="mt-3 break-words text-3xl font-semibold text-stone-900 dark:text-white sm:text-4xl">{goal.name}</h2>
+                  {goal.target_date && safeFormatDate(goal.target_date) && (
+                    <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                      {daysLeft !== null && daysLeft < 0 ? 'Past due · ' : 'Due '}
+                      {safeFormatDate(goal.target_date)}
+                    </p>
+                  )}
                 </div>
               </div>
-            </div>
 
-            {/* Core Metrics: Saved vs Target & Gap */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Saved */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] shadow-sm flex flex-col justify-between">
-                <span className={labelCls}>Capital Accumulated</span>
-                <div className="my-1">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl font-mono font-bold tracking-tight text-stone-900 dark:text-white tabular-num">
-                      {formatMAD(currentAmount)}
-                    </span>
-                    <span className="text-xs font-mono font-semibold text-stone-400">MAD</span>
-                  </div>
-                  <p className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 mt-1">
-                    Secured across {allocations.length} depository accounts
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <p className="text-sm text-stone-500 dark:text-stone-400">Saved</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-stone-900 dark:text-white">
+                    {formatMAD(currentAmount)} <span className="text-sm font-normal text-stone-500">MAD</span>
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-stone-500 dark:text-stone-400">Target</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-stone-900 dark:text-white">
+                    {target > 0 ? formatMAD(target) : 'Not set'}
+                    {target > 0 && <span className="ml-1 text-sm font-normal text-stone-500">MAD</span>}
                   </p>
                 </div>
               </div>
 
-              {/* Target & Remaining Gap */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] shadow-sm flex flex-col justify-between">
-                <span className={labelCls}>Target Goal Horizon</span>
-                <div className="my-1">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl font-mono font-bold tracking-tight text-stone-900 dark:text-white tabular-num">
-                      {target > 0 ? formatMAD(target) : 'Open Horizon'}
-                    </span>
-                    {target > 0 && <span className="text-xs font-mono font-semibold text-stone-400">MAD</span>}
+              {target > 0 && (
+                <div className="mt-5">
+                  <div className="mb-1.5 flex justify-between text-sm text-stone-500 dark:text-stone-400">
+                    <span>Progress</span>
+                    <span>{progress.toFixed(0)}%</span>
                   </div>
-                  <p className="text-[11px] font-mono text-stone-400 mt-1">
-                    {remaining !== null && remaining > 0 ? (
-                      <span>Gap to close: <strong className="text-stone-700 dark:text-stone-200">{formatMAD(remaining)} MAD</strong></span>
-                    ) : (
-                      <span>Objective fully funded</span>
-                    )}
+                  <div className="h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-white/10">
+                    <div className="h-full rounded-full bg-emerald-500" style={{ width: `${progress}%` }} />
+                  </div>
+                  <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
+                    {remaining !== null && remaining > 0
+                      ? `${formatMAD(remaining)} MAD left to reach your goal`
+                      : 'You reached your goal.'}
                   </p>
                 </div>
-              </div>
-            </div>
+              )}
+            </section>
 
             {/* Notes Section (if any) */}
             {goal.notes && (
               <div className="p-4 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] shadow-sm">
-                <span className={labelCls}>Strategic Notes</span>
+                <span className={labelCls}>Notes</span>
                 <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed mt-1 whitespace-pre-wrap">
                   {goal.notes}
                 </p>
               </div>
             )}
 
-            {/* Tactical Command Action Deck */}
+            {/* Goal actions */}
             <div className="p-4 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] shadow-sm">
-              <span className={labelCls}>Tactical Operations</span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2">
+              <span className={labelCls}>Actions</span>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <button
                   onClick={() => goTo('add-money')}
-                  className="flex items-center justify-center gap-2 p-3 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 font-mono text-xs font-semibold hover:opacity-90 transition-all shadow-sm"
+                  className="bank-action-button text-stone-700 dark:text-stone-200"
                 >
-                  <Plus className="w-4 h-4" />
-                  <span>Allocate Funds</span>
+                  <span className="bank-action-icon bg-[#AECC14] text-stone-950">
+                    <Plus className="h-5 w-5" />
+                  </span>
+                  <span>Add money</span>
                 </button>
 
                 <button
                   onClick={() => goTo('transactions')}
-                  className="flex items-center justify-center gap-2 p-3 rounded-xl bg-stone-100 dark:bg-[#161a24] border border-stone-200/80 dark:border-white/[0.07] text-stone-700 dark:text-stone-300 font-mono text-xs font-medium hover:bg-stone-200 dark:hover:bg-white/[0.05] transition-all"
+                  className="bank-action-button text-stone-700 dark:text-stone-200"
                 >
-                  <History className="w-4 h-4 text-stone-400" />
-                  <span>Audit Trail</span>
+                  <span className="bank-action-icon bg-stone-900 dark:bg-white">
+                    <History className="h-5 w-5 text-white dark:text-stone-900" />
+                  </span>
+                  <span>Transactions</span>
                 </button>
 
                 <button
                   onClick={() => goTo('edit')}
-                  className="flex items-center justify-center gap-2 p-3 rounded-xl bg-stone-100 dark:bg-[#161a24] border border-stone-200/80 dark:border-white/[0.07] text-stone-700 dark:text-stone-300 font-mono text-xs font-medium hover:bg-stone-200 dark:hover:bg-white/[0.05] transition-all"
+                  className="bank-action-button text-stone-700 dark:text-stone-200"
                 >
-                  <Edit2 className="w-4 h-4 text-stone-400" />
-                  <span>Edit Target</span>
+                  <span className="bank-action-icon bg-stone-200 text-stone-700 dark:bg-white/[0.12] dark:text-stone-200">
+                    <Edit2 className="h-5 w-5" />
+                  </span>
+                  <span>Edit goal</span>
                 </button>
 
                 <button
                   onClick={() => goTo('confirm-delete')}
-                  className="flex items-center justify-center gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/30 text-rose-600 dark:text-rose-400 font-mono text-xs font-medium hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-all"
+                  className="bank-action-button text-rose-600 dark:text-rose-400"
                 >
-                  <Trash2 className="w-4 h-4" />
-                  <span>Dissolve Goal</span>
+                  <span className="bank-action-icon bg-rose-600">
+                    <Trash2 className="h-5 w-5" />
+                  </span>
+                  <span>Delete</span>
                 </button>
               </div>
             </div>
@@ -436,18 +394,18 @@ export function GoalDetailPage({
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-sm font-display font-bold text-stone-900 dark:text-white">
-                    Depository Allocations
+                    Bank accounts
                   </h3>
                   <p className="text-[11px] text-stone-400 mt-0.5">
-                    Institutions backing this milestone
+                    Money saved in each account
                   </p>
                 </div>
                 {allocations.length > 0 && (
                   <button
                     onClick={() => goTo('allocations')}
-                    className="text-xs font-mono font-medium text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1"
+                    className="bank-button-secondary min-h-0 gap-1 px-3 py-1.5 text-xs"
                   >
-                    <span>Manage ({allocations.length})</span>
+                    <span>Manage</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 )}
@@ -462,12 +420,13 @@ export function GoalDetailPage({
               ) : allocations.length === 0 ? (
                 <div className="py-8 text-center border border-dashed border-stone-200 dark:border-white/10 rounded-xl">
                   <Building2 className="w-6 h-6 mx-auto text-stone-400 mb-1 opacity-50" />
-                  <p className="text-xs text-stone-400 font-mono">No bank accounts allocated to this goal yet</p>
+                  <p className="text-sm text-stone-500 dark:text-stone-400">No bank accounts yet</p>
                   <button
                     onClick={() => goTo('add-money')}
-                    className="mt-2 text-xs font-mono font-medium text-amber-600 dark:text-amber-400 hover:underline inline-flex items-center gap-1"
+                    className="bank-button-primary mt-3 gap-1.5 text-xs"
                   >
-                    <Plus className="w-3 h-3" /> Allocate first deposit
+                    <span className="bank-button-icon"><Plus className="h-3 w-3 stroke-[2.75]" /></span>
+                    Add money
                   </button>
                 </div>
               ) : (
@@ -488,7 +447,7 @@ export function GoalDetailPage({
                               {a.bank_name}
                             </p>
                             <p className="text-[10px] font-mono text-stone-400 mt-0.5">
-                              {proportion.toFixed(0)}% of goal total
+                              {proportion.toFixed(0)}% of saved amount
                             </p>
                           </div>
                         </div>
@@ -512,10 +471,10 @@ export function GoalDetailPage({
       case 'add-money':
         return (
           <div className="max-w-xl mx-auto">
-            <SubHeader title="Allocate Capital" subtitle={goal.name} />
+            <SubHeader title="Add money" subtitle={goal.name} />
             <form onSubmit={submitAddMoney} className="space-y-4">
               <div>
-                <label className={labelCls}>Select Source Bank Account</label>
+                <label className={labelCls}>Choose a bank account</label>
                 {banks.length === 0 ? (
                   <p className="text-xs text-stone-400 font-mono py-4">No banks linked</p>
                 ) : (
@@ -528,12 +487,12 @@ export function GoalDetailPage({
                           onClick={() => setAddForm(f => ({ ...f, bank_id: bank.id }))}
                           className={`flex items-center justify-between p-3.5 rounded-xl border transition-all cursor-pointer ${
                             isSelected
-                              ? 'border-amber-500/60 bg-amber-500/5'
+                              ? 'border-emerald-500/60 bg-emerald-500/5'
                               : 'border-stone-200/90 dark:border-white/[0.08] bg-white dark:bg-[#121520] hover:border-stone-300 shadow-sm'
                           }`}
                         >
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-stone-100 dark:bg-[#161a24] flex items-center justify-center font-mono text-xs font-bold text-amber-500">
+                            <div className="w-8 h-8 rounded-lg bg-stone-100 dark:bg-[#161a24] flex items-center justify-center text-xs font-bold text-emerald-600 dark:text-emerald-400">
                               {(bank.name || 'Bank').slice(0, 2).toUpperCase()}
                             </div>
                             <div>
@@ -547,7 +506,7 @@ export function GoalDetailPage({
                           </div>
 
                           <div className={`w-5 h-5 rounded-full flex items-center justify-center border ${
-                            isSelected ? 'bg-amber-500 border-amber-500 text-white' : 'border-stone-300 dark:border-stone-700'
+                            isSelected ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-stone-300 dark:border-stone-700'
                           }`}>
                             {isSelected && <Check className="w-3 h-3 text-white" />}
                           </div>
@@ -559,7 +518,7 @@ export function GoalDetailPage({
               </div>
 
               <div>
-                <label className={labelCls}>Allocation Amount (MAD)</label>
+                <label className={labelCls}>Amount (MAD)</label>
                 <div className="relative">
                   <input
                     type="number"
@@ -578,7 +537,7 @@ export function GoalDetailPage({
               </div>
 
               <div>
-                <label className={labelCls}>Memo (Optional)</label>
+                <label className={labelCls}>Description (optional)</label>
                 <input
                   type="text"
                   value={addForm.description}
@@ -592,9 +551,9 @@ export function GoalDetailPage({
                 <button
                   type="submit"
                   disabled={!addForm.bank_id || !addForm.amount || submitting}
-                  className="w-full py-3 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 font-mono font-semibold text-xs transition-all disabled:opacity-50 shadow-md"
+                  className="bank-button-primary w-full"
                 >
-                  {submitting ? 'Processing Allocation...' : 'Confirm Allocation'}
+                  {submitting ? 'Saving...' : <><span className="bank-button-icon"><Plus className="h-3 w-3 stroke-[2.75]" /></span>Add money</>}
                 </button>
               </div>
             </form>
@@ -605,10 +564,10 @@ export function GoalDetailPage({
       case 'edit':
         return (
           <div className="max-w-xl mx-auto">
-            <SubHeader title="Edit Milestone Target" subtitle={goal.name} />
+            <SubHeader title="Edit goal" subtitle={goal.name} />
             <form onSubmit={submitEdit} className="space-y-4">
               <div>
-                <label className={labelCls}>Milestone Name *</label>
+                <label className={labelCls}>Goal name *</label>
                 <input
                   type="text"
                   required
@@ -628,7 +587,7 @@ export function GoalDetailPage({
                       onClick={() => setEditForm(f => ({ ...f, category: cat }))}
                       className={`px-3 py-1 rounded-lg text-xs font-mono transition-all ${
                         editForm.category === cat
-                          ? 'bg-amber-500 text-white font-semibold'
+                          ? 'bg-stone-900 text-white font-medium dark:bg-white dark:text-stone-900'
                           : 'bg-stone-100 dark:bg-[#161a24] text-stone-600 dark:text-stone-400 border border-stone-200/80 dark:border-white/[0.06]'
                       }`}
                     >
@@ -652,7 +611,7 @@ export function GoalDetailPage({
               </div>
 
               <div>
-                <label className={labelCls}>Target Horizon Date</label>
+                <label className={labelCls}>Target date</label>
                 <input
                   type="date"
                   value={editForm.target_date}
@@ -675,9 +634,9 @@ export function GoalDetailPage({
                 <button
                   type="submit"
                   disabled={!editForm.name.trim() || submitting}
-                  className="w-full py-3 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 font-mono font-semibold text-xs transition-all disabled:opacity-50 shadow-md"
+                  className="bank-button-primary w-full"
                 >
-                  {submitting ? 'Saving...' : 'Commit Milestone Changes'}
+                  {submitting ? 'Saving...' : <><span className="bank-button-icon"><Check className="h-3 w-3" /></span>Save changes</>}
                 </button>
               </div>
             </form>
@@ -688,7 +647,7 @@ export function GoalDetailPage({
       case 'allocations':
         return (
           <div className="max-w-xl mx-auto">
-            <SubHeader title="Bank Allocations" subtitle={`${allocations.length} accounts · ${goal.name}`} />
+            <SubHeader title="Bank accounts" subtitle={goal.name} />
             {loadingAllocations ? (
               <div className="space-y-2">
                 {[1, 2].map(i => (
@@ -698,12 +657,13 @@ export function GoalDetailPage({
             ) : allocations.length === 0 ? (
               <div className="py-12 text-center border border-dashed border-stone-200 dark:border-white/10 rounded-xl">
                 <Building2 className="w-8 h-8 mx-auto text-stone-400 mb-2 opacity-50" />
-                <p className="text-xs text-stone-400 font-mono">No active bank allocations</p>
+                <p className="text-sm text-stone-500 dark:text-stone-400">No bank accounts yet</p>
                 <button
                   onClick={() => goTo('add-money')}
-                  className="mt-3 px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-stone-900 dark:bg-white text-white dark:text-stone-950 inline-flex items-center gap-1.5"
+                  className="bank-button-primary mt-3 gap-1.5 text-xs"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Allocate Funds
+                  <span className="bank-button-icon"><Plus className="h-3 w-3 stroke-[2.75]" /></span>
+                  Add money
                 </button>
               </div>
             ) : (
@@ -724,13 +684,13 @@ export function GoalDetailPage({
                         <div className="flex gap-2">
                           <button
                             onClick={() => setConfirmDeleteAlloc(null)}
-                            className="flex-1 py-2 rounded-lg bg-stone-100 dark:bg-[#161a24] text-xs font-mono text-stone-600 dark:text-stone-300"
+                            className="bank-button-secondary min-h-0 flex-1 py-2 text-xs"
                           >
                             Cancel
                           </button>
                           <button
                             onClick={() => deleteAlloc(a)}
-                            className="flex-1 py-2 rounded-lg bg-rose-600 text-white text-xs font-mono font-bold"
+                            className="bank-button-danger min-h-0 flex-1 py-2 text-xs"
                           >
                             {submitting ? 'Removing...' : 'Confirm Return'}
                           </button>
@@ -754,7 +714,7 @@ export function GoalDetailPage({
 
                         <button
                           onClick={() => setConfirmDeleteAlloc(a.id)}
-                          className="p-2 rounded-lg text-stone-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
+                          className="flex h-9 w-9 items-center justify-center rounded-full text-stone-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/20 dark:hover:text-rose-400"
                           title="Return allocation to bank"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -766,7 +726,7 @@ export function GoalDetailPage({
 
                 <button
                   onClick={() => goTo('add-money')}
-                  className="w-full py-3 rounded-xl border border-dashed border-stone-200 dark:border-white/10 hover:border-amber-500/50 text-stone-500 hover:text-amber-500 text-xs font-mono font-semibold transition-all flex items-center justify-center gap-1.5"
+                  className="bank-button-secondary w-full"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Allocate from another account</span>
@@ -780,7 +740,7 @@ export function GoalDetailPage({
       case 'transactions':
         return (
           <div className="max-w-xl mx-auto">
-            <SubHeader title="Capital Audit Trail" subtitle={goal.name} />
+            <SubHeader title="Transactions" subtitle={goal.name} />
             {loadingTransactions ? (
               <div className="space-y-2">
                 {[1, 2, 3].map(i => (
@@ -790,7 +750,7 @@ export function GoalDetailPage({
             ) : transactions.length === 0 ? (
               <div className="py-12 text-center border border-dashed border-stone-200 dark:border-white/10 rounded-xl">
                 <History className="w-8 h-8 mx-auto text-stone-400 mb-2 opacity-50" />
-                <p className="text-xs text-stone-400 font-mono">No historical ledger entries for this milestone</p>
+                <p className="text-sm text-stone-500 dark:text-stone-400">No transactions yet</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -836,7 +796,7 @@ export function GoalDetailPage({
       case 'confirm-delete':
         return (
           <div className="max-w-md mx-auto py-6">
-            <SubHeader title="Dissolve Goal" />
+            <SubHeader title="Delete goal" />
             <div className="p-6 rounded-2xl bg-white dark:bg-[#121520] border border-rose-500/30 text-center space-y-4 shadow-sm">
               <div className="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-500 mx-auto flex items-center justify-center">
                 <Trash2 className="w-6 h-6" />
@@ -844,7 +804,7 @@ export function GoalDetailPage({
 
               <div>
                 <h3 className="text-base font-display font-bold text-stone-900 dark:text-white">
-                  Permanently Dissolve Goal?
+                  Delete this goal?
                 </h3>
                 <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
                   "{goal.name}" will be closed and removed from your active targets.
@@ -852,9 +812,9 @@ export function GoalDetailPage({
               </div>
 
               {currentAmount > 0 && (
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs font-mono text-amber-700 dark:text-amber-400">
+                <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
                   <p>
-                    {formatMAD(currentAmount)} MAD will be automatically released back to source banks.
+                    {formatMAD(currentAmount)} MAD will be returned to the bank accounts.
                   </p>
                 </div>
               )}
@@ -863,13 +823,13 @@ export function GoalDetailPage({
                 <button
                   onClick={submitDelete}
                   disabled={submitting}
-                  className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-mono text-xs font-bold shadow-md transition-all disabled:opacity-50"
+                  className="bank-button-danger w-full"
                 >
-                  {submitting ? 'Dissolving...' : 'Confirm Dissolution'}
+                  {submitting ? 'Deleting...' : 'Delete goal'}
                 </button>
                 <button
                   onClick={back}
-                  className="w-full py-2.5 rounded-xl bg-stone-100 dark:bg-[#161a24] text-stone-700 dark:text-stone-300 font-mono text-xs font-medium hover:bg-stone-200 transition-all"
+                  className="bank-button-secondary w-full"
                 >
                   Cancel
                 </button>
@@ -881,7 +841,7 @@ export function GoalDetailPage({
   }
 
   return (
-    <div className="overflow-hidden">
+    <div className="mx-auto max-w-5xl overflow-hidden">
       <AnimatePresence mode="wait" custom={dir}>
         <motion.div
           key={view}

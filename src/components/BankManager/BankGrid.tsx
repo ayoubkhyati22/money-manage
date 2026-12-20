@@ -98,6 +98,7 @@ export function BankGrid({ banks, visibleBalances, onCardClick, onToggleVisibili
                   bank={bank}
                   index={index}
                   isBalanceHidden={!visibleBalances.has(bank.id)}
+                  showBalanceInHeader={!isExpanded && index < banks.length - 1}
                   onToggleVisibility={onToggleVisibility}
                   onClick={() => onCardClick(bank.id)}
                 />

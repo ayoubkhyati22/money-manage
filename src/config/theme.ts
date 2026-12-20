@@ -160,9 +160,9 @@ export const premiumFinanceFlowTheme: ThemeColors & {
   },
   typography: {
     fontFamily: {
-      primary: 'SF Pro Display, -apple-system, BlinkMacSystemFont, sans-serif',
-      secondary: 'SF Pro Text, -apple-system, BlinkMacSystemFont, sans-serif',
-      mono: 'SF Mono, Monaco, "Cascadia Mono", monospace',
+      primary: 'ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
+      secondary: 'ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
+      mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
     },
     weights: {
       light: '300',

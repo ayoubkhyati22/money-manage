@@ -85,6 +85,10 @@ export function GoalManager({ goals, banks, onUpdate, onBanksUpdate }: GoalManag
   }, [user])
 
   useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [detailPageGoal])
+
+  useEffect(() => {
     if (goals.length > 0) {
       loadObjectiveAmounts()
     }
@@ -505,8 +509,8 @@ export function GoalManager({ goals, banks, onUpdate, onBanksUpdate }: GoalManag
     const freshGoal = goals.find(g => g.id === detailPageGoal.id) || detailPageGoal
     return (
       <ErrorBoundary
-        fallbackTitle="Milestone Vault Unavailable"
-        fallbackMessage="Unable to load this milestone vault. Return to your active horizons below."
+        fallbackTitle="Goal unavailable"
+        fallbackMessage="We couldn't load this goal. Return to your goals and try again."
         onReset={closeDetailPage}
       >
         <motion.div
@@ -534,144 +538,91 @@ export function GoalManager({ goals, banks, onUpdate, onBanksUpdate }: GoalManag
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* ── 1. COMMAND HEADER & PORTFOLIO TELEMETRY ── */}
+    <div className="mx-auto max-w-5xl space-y-5">
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-stone-200 dark:border-white/[0.06]"
+        className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#121520] sm:flex-row sm:items-center sm:p-5"
       >
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Strategic Capital // Milestones
-            </span>
-            <span className="text-xs text-stone-400 dark:text-stone-500 font-mono hidden sm:inline">
-              Portfolio Horizons
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-stone-900 dark:text-white tracking-tight">
-            Capital Goals & Targets
-          </h1>
+          <h1 className="text-4xl font-semibold leading-none tracking-tight text-stone-900 dark:text-white sm:text-5xl">Goals</h1>
+          <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
+            Save towards the things that matter to you.
+          </p>
         </div>
 
-        {/* Quick Utilities */}
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
           <button
             onClick={() => setShowAmounts(v => !v)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-[#12141c] border border-stone-200 dark:border-white/[0.08] text-stone-600 dark:text-stone-300 hover:border-stone-300 dark:hover:border-white/20 transition-all"
+            className="bank-button-secondary min-h-0 gap-2 px-3.5 py-2 text-sm"
             title={showAmounts ? 'Mask figures' : 'Reveal figures'}
           >
-            {showAmounts ? <EyeOff className="w-4 h-4 text-amber-500" /> : <Eye className="w-4 h-4 text-stone-400" />}
+            {showAmounts ? <EyeOff className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <Eye className="w-4 h-4 text-stone-400" />}
             <span>{showAmounts ? 'Mask' : 'Reveal'}</span>
           </button>
 
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-stone-900 dark:bg-white text-white dark:text-stone-950 hover:opacity-90 transition-all shadow-md active:scale-95"
+            className="bank-button-primary min-h-0 gap-2 px-3 py-1.5 text-sm"
           >
-            <Plus className="w-4 h-4" />
-            <span>Add Goal</span>
+            <span className="bank-button-icon">
+              <Plus className="h-3 w-3 stroke-[2.75]" />
+            </span>
+            <span>Add goal</span>
           </button>
         </div>
       </motion.div>
 
-      {/* ── 2. EXECUTIVE BENTO TELEMETRY BAR ── */}
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+        className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#121520]"
       >
-        {/* Metric 1: Capital Secured */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] flex flex-col justify-between shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-mono font-medium text-stone-500 uppercase tracking-wider">
-              Secured in Goals
-            </span>
-            <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-              Disciplined Capital
-            </span>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <p className="text-sm text-stone-500 dark:text-stone-400">Saved so far</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums text-stone-900 dark:text-white">
+              {formatMAD(totalSaved)} <span className="text-sm font-normal text-stone-500">MAD</span>
+            </p>
           </div>
           <div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-mono font-bold text-stone-900 dark:text-white tabular-num">
-                {formatMAD(totalSaved)}
-              </span>
-              <span className="text-xs font-mono text-stone-400">MAD</span>
-            </div>
-            <p className="text-[11px] font-mono text-stone-400 mt-1">
-              {goals.length} target{goals.length !== 1 ? 's' : ''} currently funded
+            <p className="text-sm text-stone-500 dark:text-stone-400">Total target</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums text-stone-900 dark:text-white">
+              {totalTarget > 0 ? `${formatMAD(totalTarget)} MAD` : 'Not set'}
+            </p>
+          </div>
+          <div>
+            <p className="text-sm text-stone-500 dark:text-stone-400">Goals completed</p>
+            <p className="mt-1 text-xl font-semibold text-stone-900 dark:text-white">
+              {completedCount} <span className="text-sm font-normal text-stone-500">of {goals.length}</span>
             </p>
           </div>
         </div>
-
-        {/* Metric 2: Aggregate Funding Pace */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] flex flex-col justify-between shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-mono font-medium text-stone-500 uppercase tracking-wider">
-              Portfolio Funding Pace
-            </span>
-            <span className="text-[10px] font-mono font-bold text-amber-500">
-              {overallPace.toFixed(0)}% Completed
-            </span>
+        <div className="mt-4">
+          <div className="mb-1.5 flex justify-between text-xs text-stone-500 dark:text-stone-400">
+            <span>Overall progress</span>
+            <span>{overallPace.toFixed(0)}%</span>
           </div>
-          <div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-mono font-bold text-stone-900 dark:text-white tabular-num">
-                {totalTarget > 0 ? formatMAD(totalTarget) : 'Open'}
-              </span>
-              {totalTarget > 0 && <span className="text-xs font-mono text-stone-400">MAD Target</span>}
-            </div>
-            <div className="w-full bg-stone-100 dark:bg-stone-800 h-1.5 rounded-full mt-2 overflow-hidden">
-              <div
-                className="bg-gradient-to-r from-amber-500 to-emerald-500 h-full rounded-full transition-all duration-700"
-                style={{ width: `${overallPace}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Metric 3: Milestones Achieved */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] flex flex-col justify-between shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-mono font-medium text-stone-500 uppercase tracking-wider">
-              Milestone Status
-            </span>
-            <span className="text-[10px] font-mono text-stone-400">
-              Horizon Completion
-            </span>
-          </div>
-          <div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-mono font-bold text-stone-900 dark:text-white tabular-num">
-                {completedCount}
-              </span>
-              <span className="text-xs font-mono text-stone-400">
-                of {goals.length} Achieved
-              </span>
-            </div>
-            <p className="text-[11px] font-mono text-stone-400 mt-1">
-              {goals.length - completedCount} active capital horizons
-            </p>
+          <div className="h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-white/10">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-[width]"
+              style={{ width: `${overallPace}%` }}
+            />
           </div>
         </div>
       </motion.div>
 
-      {/* ── 3. CATEGORY FILTER RAIL ── */}
       {goals.length > 0 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setActiveCategory(null)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all flex items-center gap-1.5 flex-shrink-0 ${
+            className={`rounded-full px-3.5 py-2 text-xs transition-colors ${
               activeCategory === null
-                ? 'bg-stone-900 dark:bg-white text-white dark:text-stone-950 font-bold shadow-sm'
-                : 'bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] text-stone-600 dark:text-stone-400 hover:border-stone-300 shadow-sm'
+                ? 'bg-stone-900 font-medium text-white dark:bg-white dark:text-stone-900'
+                : 'border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 dark:border-white/[0.08] dark:bg-[#121520] dark:text-stone-400 dark:hover:bg-white/[0.04]'
             }`}
           >
-            <span>All Horizons</span>
-            <span className="text-[10px] opacity-70">({goals.length})</span>
+            All goals ({goals.length})
           </button>
 
           {categories
@@ -683,14 +634,13 @@ export function GoalManager({ goals, banks, onUpdate, onBanksUpdate }: GoalManag
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(isSelected ? null : cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all flex items-center gap-1.5 flex-shrink-0 ${
+                  className={`rounded-full px-3.5 py-2 text-xs transition-colors ${
                     isSelected
-                      ? 'bg-stone-900 dark:bg-white text-white dark:text-stone-950 font-bold shadow-sm'
-                      : 'bg-white dark:bg-[#121520] border border-stone-200/90 dark:border-white/[0.08] text-stone-600 dark:text-stone-400 hover:border-stone-300 shadow-sm'
+                      ? 'bg-stone-900 font-medium text-white dark:bg-white dark:text-stone-900'
+                      : 'border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 dark:border-white/[0.08] dark:bg-[#121520] dark:text-stone-400 dark:hover:bg-white/[0.04]'
                   }`}
                 >
-                  <span>{cat}</span>
-                  <span className="text-[10px] opacity-70">({count})</span>
+                  {cat} ({count})
                 </button>
               )
             })}
@@ -711,17 +661,19 @@ export function GoalManager({ goals, banks, onUpdate, onBanksUpdate }: GoalManag
         )}
       </AnimatePresence>
 
-      {showAddMoneyForm && selectedObjective && (
-        <AddMoneyForm
-          selectedObjective={selectedObjective}
-          banks={banks}
-          formData={addMoneyData}
-          loading={loading}
-          onSubmit={handleAddMoney}
-          onChange={setAddMoneyData}
-          onCancel={resetAddMoneyForm}
-        />
-      )}
+      <AnimatePresence>
+        {showAddMoneyForm && selectedObjective && (
+          <AddMoneyForm
+            selectedObjective={selectedObjective}
+            banks={banks}
+            formData={addMoneyData}
+            loading={loading}
+            onSubmit={handleAddMoney}
+            onChange={setAddMoneyData}
+            onCancel={resetAddMoneyForm}
+          />
+        )}
+      </AnimatePresence>
 
       {showAllocationsModal && selectedObjective && (
         <AllocationsModal
@@ -753,37 +705,39 @@ export function GoalManager({ goals, banks, onUpdate, onBanksUpdate }: GoalManag
       {/* ── 5. MILESTONE CARDS GRID ── */}
       {goals.length === 0 ? (
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-12 rounded-2xl bg-white dark:bg-[#121520] border border-dashed border-stone-200/90 dark:border-white/10 text-center flex flex-col items-center justify-center gap-3 shadow-sm"
+          className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-stone-200 bg-white p-10 text-center shadow-sm dark:border-white/10 dark:bg-[#121520]"
         >
-          <div className="w-12 h-12 rounded-xl bg-stone-100 dark:bg-[#161a24] flex items-center justify-center text-stone-400">
-            <Target className="w-6 h-6" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
+            <Target className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-base font-display font-bold text-stone-900 dark:text-white">
-              No Capital Objectives Established
+            <h3 className="text-base font-semibold text-stone-900 dark:text-white">
+              No goals yet
             </h3>
-            <p className="text-xs text-stone-400 font-mono mt-1 max-w-sm">
-              Define target goals for acquisitions, emergency vaults, or ventures to organize bank allocations.
+            <p className="mt-1 max-w-sm text-sm text-stone-500 dark:text-stone-400">
+              Create a goal to start tracking your savings.
             </p>
           </div>
           <button
             onClick={() => setShowForm(true)}
-            className="mt-2 px-5 py-2.5 rounded-xl text-xs font-mono font-semibold bg-stone-900 dark:bg-white text-white dark:text-stone-950 hover:opacity-90 transition-all shadow-md flex items-center gap-2"
+            className="bank-button-primary mt-1 gap-2"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Create First Milestone</span>
+            <span className="bank-button-icon">
+              <Plus className="h-3 w-3 stroke-[2.75]" />
+            </span>
+            <span>Add your first goal</span>
           </button>
         </motion.div>
       ) : (() => {
         const filtered = activeCategory ? goals.filter(g => g.category === activeCategory) : goals
         return filtered.length === 0 ? (
-          <div className="py-12 text-center text-xs text-stone-400 font-mono">
-            No milestones found under category "{activeCategory}"
+          <div className="py-10 text-center text-sm text-stone-500 dark:text-stone-400">
+            No goals in this category.
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {filtered.map((goal, index) => (
               <GoalCard
                 key={goal.id}

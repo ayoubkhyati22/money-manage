@@ -31,22 +31,20 @@ export function BankHeader({ onAddClick, isFormOpen = false }: BankHeaderProps) 
         type="button"
         onClick={onAddClick}
         whileTap={{ scale: 0.95 }}
-        className={`flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition-all ${
-          isFormOpen
-            ? 'bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-white/10 hover:bg-stone-200/80 dark:hover:bg-white/15'
-            : 'bg-stone-900 dark:bg-white text-white dark:text-stone-900 shadow-sm hover:bg-stone-800 dark:hover:bg-stone-100'
+        className={`flex-shrink-0 min-h-0 gap-2 px-2 py-1.5 text-xs ${
+          isFormOpen ? 'bank-button-secondary' : 'bank-button-primary'
         }`}
       >
         {isFormOpen ? (
           <>
-            <span className="w-5 h-5 rounded-full bg-stone-200 dark:bg-white/15 flex items-center justify-center">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-stone-200 dark:bg-white/15">
               <X className="w-3 h-3" />
             </span>
             <span>Close</span>
           </>
         ) : (
           <>
-            <span className="w-5 h-5 rounded-full bg-[#AECC14] text-stone-950 flex items-center justify-center">
+            <span className="bank-button-icon">
               <Plus className="w-3 h-3 stroke-[2.75]" />
             </span>
             <span>Add Bank</span>
